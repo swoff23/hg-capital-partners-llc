@@ -2,7 +2,7 @@ import { Plus, TriangleAlert } from "lucide-react";
 import { Money } from "@/components/money";
 import { Notice } from "@/components/source-line";
 import { SpotArt } from "@/components/spot-art";
-import { EmptyState, LinkButton, PageHeader, RowCell, Table, Th, chromeIconClass, pendingRowFill } from "@/components/ui";
+import { EmptyState, LinkButton, PageHeader, RowCell, Table, Th, chromeIconClass, pendingRowFill, rowFill } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { fmtDay, todayYmdEastern } from "@/lib/dates";
 import { readInvoiceView } from "@/lib/invoices/fields";
@@ -57,14 +57,14 @@ export default async function InvoicesPage({ searchParams }: PageProps<"/invoice
           {EMPTY_LINE[view]}
         </EmptyState>
       ) : (
-        <Table>
+        <Table bleed>
           <thead>
             <tr>
-              <Th className="pl-0">Contractor</Th>
+              <Th>Contractor</Th>
               <Th className="max-sm:hidden">Invoice</Th>
               <Th className="max-sm:hidden">Jobs</Th>
               <Th className="max-sm:hidden">Date</Th>
-              <Th numeric className="pr-0">
+              <Th numeric>
                 Total
               </Th>
             </tr>
@@ -96,8 +96,8 @@ function Row({ row, today }: { row: InvoiceRow; today: string }) {
   const phoneDetail = more > 0 && detail ? `${detail} +${more}` : detail;
 
   return (
-    <tr className={cn("transition-colors duration-fast hover:bg-muted", pendingRowFill)}>
-      <RowCell href={href} first cell="w-full max-w-0 sm:w-64 sm:max-w-64" className="pl-0 max-sm:py-2">
+    <tr className={cn("transition-colors duration-fast hover:bg-muted", pendingRowFill, rowFill)}>
+      <RowCell href={href} first cell="w-full max-w-0 sm:w-64 sm:max-w-64" className="max-sm:py-2">
         <span className="min-w-0 flex-1">
           <span className={cn("block truncate text-body", row.contact ? "text-foreground" : "text-muted-foreground")}>{name}</span>
           <Flags row={row} className="flex min-w-0 flex-col text-meta max-sm:hidden" />
@@ -131,7 +131,7 @@ function Row({ row, today }: { row: InvoiceRow; today: string }) {
       <RowCell href={href} cell="max-sm:hidden" className="whitespace-nowrap text-body">
         {date}
       </RowCell>
-      <RowCell href={href} numeric className="pr-0 max-sm:py-2">
+      <RowCell href={href} numeric className="max-sm:py-2">
         <span className="flex flex-col items-end">
           <Money value={row.totalCents == null ? null : Math.round(row.totalCents / 100)} />
           <span className="text-meta text-muted-foreground sm:hidden">{date}</span>

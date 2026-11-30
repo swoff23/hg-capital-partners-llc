@@ -63,7 +63,7 @@ test("a tapped unit equipment row takes the fill too while the unit sheet's code
   // Both lists hand each unit the waiting item's place when it is theirs.
   assert.equal(src.match(/waitingItem=\{waitingItem !== null && waitingItem\.at === i \? waitingItem\.index : null\}/g)?.length, 2);
   // The tapped row, not the unit's name, says it's working.
-  assert.match(src, /<tr\s+key=\{j\}\s+onClick=\{\(\) => onEditEquipment\(j\)\}\s+onPointerEnter=\{unitSheet\.warm\}\s+aria-busy=\{j === waitingItem \|\| undefined\}\s+className=\{cn\("transition-colors pointer-fine:cursor-pointer pointer-fine:hover:bg-muted", j === waitingItem && sheetWaitingFill\)\}/);
+  assert.match(src, /<tr\s+key=\{j\}\s+onClick=\{\(\) => onEditEquipment\(j\)\}\s+onPointerEnter=\{unitSheet\.warm\}\s+aria-busy=\{j === waitingItem \|\| undefined\}\s+className=\{cn\("transition-colors pointer-fine:cursor-pointer pointer-fine:hover:bg-muted", j === waitingItem && sheetWaitingFill, rowFill\)\}/);
 });
 
 test("the move-in switch reads Shown and Hidden and keeps its label; Escrow keeps Yes and No", () => {

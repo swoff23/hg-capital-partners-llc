@@ -174,7 +174,7 @@ export default async function DealsPage({ searchParams }: PageProps<"/deals">) {
             </EmptyState>
           ) : (
             <ColumnWidthsProvider>
-              <Table style={{ tableLayout: "fixed" }}>
+              <Table bleed style={{ tableLayout: "fixed" }}>
                 <Cols />
                 <thead>
                   <tr>
@@ -183,7 +183,7 @@ export default async function DealsPage({ searchParams }: PageProps<"/deals">) {
                       label={DEAL_FIELD_LABEL.address}
                       field="address"
                       defaultSort={DEFAULT_DEAL_SORT}
-                      className="pl-0"
+                     
                       trailing={<ResizeHandle columnKey="address" />}
                     />
                     <SortHeader
@@ -229,7 +229,7 @@ export default async function DealsPage({ searchParams }: PageProps<"/deals">) {
                       field="updated"
                       defaultSort={DEFAULT_DEAL_SORT}
                       first="desc"
-                      className={`pr-0 ${COLUMN_DROP.updated}`}
+                      className={COLUMN_DROP.updated}
                       trailing={<ResizeHandle columnKey="updated" />}
                     />
                   </tr>

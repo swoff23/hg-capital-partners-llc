@@ -51,7 +51,7 @@ export function PortfolioCapexForecastCard({
   const shownTotal = rows.reduce((s, r) => s + r.total, 0);
   // Below sm: the picked year's column, or the 5-year total with nothing picked. The picked year
   // ends the row there, so it sits flush right like the 5-yr column does.
-  const yearCol = (i: number) => (i === selIdx ? "max-sm:pr-0" : "max-sm:hidden");
+  const yearCol = (i: number) => (i === selIdx ? undefined : "max-sm:hidden");
   const totalCol = selIdx >= 0 ? "max-sm:hidden" : undefined;
 
   const linesOf = (items: PortfolioRowItems, place?: string): BreakdownLine[] => items.map((item) => ({ item, place }));
@@ -102,16 +102,16 @@ export function PortfolioCapexForecastCard({
           />
 
           {rows.length > 0 ? (
-            <Table className="sm:min-w-140">
+            <Table bleed className="sm:min-w-140">
               <thead>
                 <tr>
-                  <Th className="pl-0">Property</Th>
+                  <Th>Property</Th>
                   {f.years.map((y, i) => (
                     <Th key={y} numeric className={cn(yearCol(i), y === selYear && "text-foreground")}>
                       {y}
                     </Th>
                   ))}
-                  <Th numeric className={cn("pr-0", totalCol)}>
+                  <Th numeric className={totalCol}>
                     5-yr
                   </Th>
                 </tr>
@@ -121,7 +121,7 @@ export function PortfolioCapexForecastCard({
                   const name = shortAddress(r.address) || r.address;
                   return (
                     <tr key={r.id}>
-                      <Td className="max-w-56 truncate pl-0">
+                      <Td className="max-w-56 truncate">
                         <TextLink href={`/properties/${r.id}`}>{name}</TextLink>
                       </Td>
                       {r.perYear.map((v, i) => {
@@ -135,7 +135,7 @@ export function PortfolioCapexForecastCard({
                           </Td>
                         );
                       })}
-                      <Td numeric className={cn("pr-0", totalCol)}>
+                      <Td numeric className={totalCol}>
                         <BreakdownValue title={`${name} · ${f.fromYear} to ${lastYear}`} lines={linesOf(r.items)} showYear>
                           <Money value={r.total} />
                         </BreakdownValue>
@@ -146,7 +146,7 @@ export function PortfolioCapexForecastCard({
               </tbody>
               <tfoot>
                 <tr className={grandTotalRow}>
-                  <Td className="pl-0">Total</Td>
+                  <Td>Total</Td>
                   {shownPerYear.map((v, i) => {
                     const year = f.years[i];
                     const lines = rows.flatMap((r) =>
@@ -164,7 +164,7 @@ export function PortfolioCapexForecastCard({
                       </Td>
                     );
                   })}
-                  <Td numeric className={cn("pr-0", totalCol)}>
+                  <Td numeric className={totalCol}>
                     <BreakdownValue
                       title={`Portfolio · ${f.fromYear} to ${lastYear}`}
                       lines={rows.flatMap((r) => linesOf(r.items, shortAddress(r.address) || r.address))}

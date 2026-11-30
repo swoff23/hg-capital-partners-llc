@@ -3,7 +3,7 @@ import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { ScopeButton } from "@/components/filter-bar";
 import { SortHeader } from "@/components/sort-header";
-import { EmptyState, LinkButton, PageHeader, RowCell, Table, Td, Th, pendingRowFill } from "@/components/ui";
+import { EmptyState, LinkButton, PageHeader, RowCell, Table, Td, Th, pendingRowFill, rowFill } from "@/components/ui";
 import { Money } from "@/components/money";
 import { shortAddress } from "@/lib/normalize";
 import { openByPropertyWhere } from "@/lib/tasks/list-query";
@@ -131,10 +131,10 @@ export default async function PropertiesPage({ searchParams }: PageProps<"/prope
             {rows.length === 0 ? (
               <EmptyState action={<ScopeButton clear>Clear filters</ScopeButton>}>No properties match these filters.</EmptyState>
             ) : (
-              <Table className="mt-4">
+              <Table bleed className="mt-4">
                 <thead>
                   <tr>
-                    <SortHeader label="Property" field="address" defaultSort={DEFAULT_PROPERTY_SORT} className="pl-0" />
+                    <SortHeader label="Property" field="address" defaultSort={DEFAULT_PROPERTY_SORT} />
                     <SortHeader
                       label="Units"
                       field="units"
@@ -155,18 +155,18 @@ export default async function PropertiesPage({ searchParams }: PageProps<"/prope
                       defaultSort={DEFAULT_PROPERTY_SORT}
                       first="desc"
                       numeric
-                      className="max-sm:pr-0"
+                     
                     />
-                    <Th className="pr-0 max-sm:hidden">Status</Th>
+                    <Th className="max-sm:hidden">Status</Th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
                   {rows.map((r) => {
                     const href = `/properties/${r.id}`;
                     return (
-                      <tr key={r.id} className={cn("transition-colors duration-fast hover:bg-muted", pendingRowFill)}>
+                      <tr key={r.id} className={cn("transition-colors duration-fast hover:bg-muted", pendingRowFill, rowFill)}>
                         {/* The address column takes the room the others leave, so a long address truncates instead of widening the table. */}
-                        <RowCell href={href} first cell="w-full max-w-0" className="pl-0">
+                        <RowCell href={href} first cell="w-full max-w-0">
                           <span className="min-w-0">
                             <span className="block truncate text-body text-foreground">{r.name}</span>
                             {(r.entity || r.status || r.archived) && (
@@ -199,10 +199,10 @@ export default async function PropertiesPage({ searchParams }: PageProps<"/prope
                         <RowCell href={href} numeric cell="max-md:hidden">
                           <Money value={r.purchase} />
                         </RowCell>
-                        <RowCell href={href} numeric className="max-sm:pr-0">
+                        <RowCell href={href} numeric>
                           <Money value={r.value} />
                         </RowCell>
-                        <RowCell href={href} cell="max-sm:hidden" className="whitespace-nowrap pr-0 text-meta">
+                        <RowCell href={href} cell="max-sm:hidden" className="whitespace-nowrap text-meta">
                           {r.archived ? (
                             <span className="text-muted-foreground">Archived</span>
                           ) : r.status ? (
@@ -219,7 +219,7 @@ export default async function PropertiesPage({ searchParams }: PageProps<"/prope
                 {rows.some((r) => !r.archived) && (
                   <tfoot>
                     <tr className="font-semibold">
-                      <Td className="border-t border-line-strong pl-0">{totals.label}</Td>
+                      <Td className="border-t border-line-strong">{totals.label}</Td>
                       <Td numeric className="border-t border-line-strong max-[480px]:hidden">
                         {totals.units}
                       </Td>
@@ -229,10 +229,10 @@ export default async function PropertiesPage({ searchParams }: PageProps<"/prope
                       <Td numeric className="border-t border-line-strong max-md:hidden">
                         <Money value={totals.purchase} />
                       </Td>
-                      <Td numeric className="border-t border-line-strong max-sm:pr-0">
+                      <Td numeric className="border-t border-line-strong">
                         <Money value={totals.value} />
                       </Td>
-                      <Td className="border-t border-line-strong pr-0 max-sm:hidden" />
+                      <Td className="border-t border-line-strong max-sm:hidden" />
                     </tr>
                   </tfoot>
                 )}

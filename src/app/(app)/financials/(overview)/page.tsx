@@ -1,6 +1,6 @@
 import { TriangleAlert } from "lucide-react";
 import { requireUser } from "@/lib/auth";
-import { buttonClass, EmptyState, flushTable, grandTotalRow, RowCell, Section, Table, Td, Th, TextLink } from "@/components/ui";
+import { buttonClass, EmptyState, grandTotalRow, RowCell, rowFill, Section, Table, Td, Th, TextLink } from "@/components/ui";
 import { FactStrip, type Fact } from "@/components/fact-strip";
 import { MonthBars } from "@/components/month-bars";
 import { Notice, SandboxNotice, SourceLine } from "@/components/source-line";
@@ -36,11 +36,9 @@ const figureWidth = (cents: number) => (cents < 0 ? 1 : 0) + fmtMoney(Math.abs(M
 
 /* By property drops columns as the screen narrows, so the table never
    scrolls sideways on a phone: Margin and Interest go below sm, Income
-   and Opex below 480px, and NOI stays. A hidden cell still counts as the
-   row's last child, so NOI sets its own flush edge where it ends the row. */
+   and Opex below 480px, and NOI stays. */
 const fromSm = "max-sm:hidden";
 const from480 = "max-[30rem]:hidden";
-const noiCol = "max-sm:pr-0";
 /* The table's rows are 40px with a mouse and 48 on touch, denser than a record list. */
 const dense = "min-h-10 pointer-coarse:min-h-12";
 
@@ -195,7 +193,7 @@ export default async function FinancialsOverviewPage({ searchParams }: PageProps
       {/* With no lines and no mapped property there's nothing to list; the sentence above says so. */}
       {(data.hasLines || data.byProperty.length > 0) && (
         <Section title="By property">
-          <Table className={flushTable}>
+          <Table bleed>
             <thead>
               <tr>
                 <Th>Property</Th>
@@ -205,7 +203,7 @@ export default async function FinancialsOverviewPage({ searchParams }: PageProps
                 <Th numeric className={from480}>
                   Opex
                 </Th>
-                <Th numeric className={noiCol}>
+                <Th numeric>
                   NOI
                 </Th>
                 <Th numeric className={fromSm}>
@@ -225,8 +223,8 @@ export default async function FinancialsOverviewPage({ searchParams }: PageProps
                 // "Bought Aug 2026" only when the purchase falls inside the period, so a short row reads why.
                 const bought = row.purchaseMonth && inSpan(row.purchaseMonth, span) ? row.purchaseMonth : null;
                 return (
-                  <tr key={row.propertyId} className="transition-colors duration-fast hover:bg-muted">
-                    <RowCell href={href} first className={cn(dense, "block py-2.5 pl-0 pointer-coarse:py-3")}>
+                  <tr key={row.propertyId} className={cn("transition-colors duration-fast hover:bg-muted", rowFill)}>
+                    <RowCell href={href} first className={cn(dense, "block py-2.5 pointer-coarse:py-3")}>
                       <span className="text-foreground">{row.address}</span>
                       {!row.hasActivity ? (
                         <span className="whitespace-nowrap text-meta text-muted-foreground max-sm:block sm:ml-2">No activity</span>
@@ -244,7 +242,7 @@ export default async function FinancialsOverviewPage({ searchParams }: PageProps
                     <RowCell href={href} numeric cell={from480} className={dense}>
                       {money(row.noi.operatingExpenseCents)}
                     </RowCell>
-                    <RowCell href={href} numeric className={cn(dense, noiCol)}>
+                    <RowCell href={href} numeric className={dense}>
                       {money(row.noi.noiCents)}
                     </RowCell>
                     <RowCell href={href} numeric cell={fromSm} className={cn(dense, "text-fg-2")}>
@@ -254,7 +252,7 @@ export default async function FinancialsOverviewPage({ searchParams }: PageProps
                         <span className="text-muted-foreground">—</span>
                       )}
                     </RowCell>
-                    <RowCell href={href} numeric cell={fromSm} className={cn(dense, "pr-0 text-fg-2")}>
+                    <RowCell href={href} numeric cell={fromSm} className={cn(dense, "text-fg-2")}>
                       {money(row.noi.debtInterestCents)}
                     </RowCell>
                   </tr>
@@ -275,7 +273,7 @@ export default async function FinancialsOverviewPage({ searchParams }: PageProps
                   <Td numeric className={cn("text-fg-2", from480)}>
                     <MoneyCents cents={data.unassigned.expenseCents} />
                   </Td>
-                  <Td numeric className={cn("text-fg-2", noiCol)}>
+                  <Td numeric className="text-fg-2">
                     <MoneyCents cents={data.unassigned.noiCents} />
                   </Td>
                   {/* No margin or interest of its own: the empty-cell dash, as on the rows above. */}
@@ -298,7 +296,7 @@ export default async function FinancialsOverviewPage({ searchParams }: PageProps
                   <Td numeric className={from480}>
                     <MoneyCents cents={p.operatingExpenseCents} />
                   </Td>
-                  <Td numeric className={noiCol}>
+                  <Td numeric>
                     <MoneyCents cents={p.noiCents} />
                   </Td>
                   <Td numeric className={fromSm}>

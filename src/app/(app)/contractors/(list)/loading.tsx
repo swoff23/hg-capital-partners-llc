@@ -36,21 +36,21 @@ export default function ContractorsLoading() {
         actions={<ContractorHeaderActions />}
       />
       <ContractorFiltersPlaceholder />
-      <Table className="mt-4">
+      <Table bleed className="mt-4">
         <thead>
           <tr>
-            <Th className="pl-0">Name</Th>
+            <Th>Name</Th>
             <Th className="hidden sm:table-cell">Company</Th>
             <Th className="hidden w-1/3 sm:table-cell md:w-1/4 lg:w-1/3">Trades</Th>
-            <Th className="pr-0 sm:pr-3">Phone</Th>
-            <Th className="hidden pr-0 sm:table-cell md:pr-3">Docs</Th>
-            <Th className="hidden pr-0 md:table-cell">Status</Th>
+            <Th>Phone</Th>
+            <Th className="hidden sm:table-cell">Docs</Th>
+            <Th className="hidden md:table-cell">Status</Th>
           </tr>
         </thead>
         <tbody aria-hidden="true" className="divide-y divide-border">
           {ROWS.map((r, i) => (
             <tr key={i}>
-              <Td className="pl-0 max-sm:w-full max-sm:max-w-0">
+              <Td className="max-sm:w-full max-sm:max-w-0">
                 <Words text="text-body" widths={r.name} />
                 <div className="mt-0.5 sm:hidden">
                   <Block text="text-meta" className={rowWidth(i + 1, ["w-40", "w-32", "w-28"])} />
@@ -67,13 +67,13 @@ export default function ContractorsLoading() {
                   ))}
                 </span>
               </Td>
-              <Td className="pr-0 sm:pr-3">
+              <Td>
                 <Block text="text-body" className="w-20 pointer-coarse:w-27" />
               </Td>
-              <Td className="hidden pr-0 sm:table-cell md:pr-3">
+              <Td className="hidden sm:table-cell">
                 <Block text="text-body" className={rowWidth(i, ["w-8", "w-12 pointer-coarse:w-17", "w-8"])} />
               </Td>
-              <Td className="hidden pr-0 md:table-cell">
+              <Td className="hidden md:table-cell">
                 {/* A badge where there's a login or a setup step (a badge's 20px), the dash where there's neither. */}
                 {i % 3 === 1 ? <Block className="h-5 w-12 rounded-sm" /> : <Block text="text-body" className="w-3" />}
               </Td>

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { cn } from "@/lib/utils";
 
 /**
  * Table's box (components/ui.tsx). A table wider than its column scrolls
@@ -10,7 +11,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
  * scrolls. Until it has measured, it scrolls, and the header simply scrolls
  * with the page.
  */
-export function TableFrame({ children }: { children: ReactNode }) {
+export function TableFrame({ children, className }: { children: ReactNode; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const [fits, setFits] = useState(false);
 
@@ -30,7 +31,7 @@ export function TableFrame({ children }: { children: ReactNode }) {
     <div
       ref={ref}
       data-fits={fits || undefined}
-      className="w-full max-w-full overflow-x-auto data-fits:overflow-x-visible data-fits:[--th-top:var(--app-bar-h)]"
+      className={cn("w-full max-w-full overflow-x-auto data-fits:overflow-x-visible data-fits:[--th-top:var(--app-bar-h)]", className)}
     >
       {children}
     </div>

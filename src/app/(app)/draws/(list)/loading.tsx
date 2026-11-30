@@ -26,10 +26,10 @@ export default function DrawsLoading() {
           value: <Block inline className="h-5 w-24 max-w-full" />,
         }))}
       />
-      <Table className="mt-4">
+      <Table bleed className="mt-4">
         <thead>
           <tr>
-            <Th className="pl-0">Rehab</Th>
+            <Th>Rehab</Th>
             <Th className="max-sm:hidden">Current draw</Th>
             <Th numeric className="max-sm:hidden">
               Requested
@@ -49,7 +49,7 @@ export default function DrawsLoading() {
           {Array.from({ length: 5 }, (_, i) => (
             <tr key={i}>
               <td className="w-full max-w-0 p-0 align-middle sm:w-auto sm:max-w-none">
-                <div className="flex min-h-14 items-center px-3 pl-0 pointer-coarse:min-h-15">
+                <div className="flex min-h-14 items-center px-3 pointer-coarse:min-h-15">
                   <span className="min-w-0 flex-1">
                     <Block text="text-body" className={rowWidth(i, ["w-40", "w-32", "w-44"])} />
                     <Block text="text-meta" className="w-48 sm:hidden" />

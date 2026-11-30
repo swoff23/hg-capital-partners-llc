@@ -6,13 +6,13 @@ import { LinkButton, PageHeader, Table, Td, Th } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { PropertyFiltersPlaceholder } from "../filters";
 
-/** The columns after Property, with the page's classes: `th` for the header, `cell` and `pad` for RowCell's cell and content. */
+/** The columns after Property, with the page's classes: `th` for the header, `cell` for RowCell's cell. */
 const COLUMNS = [
   { label: "Units", numeric: true, th: "max-[480px]:hidden", cell: "max-[480px]:hidden", block: "w-2" },
   { label: "Open tasks", numeric: true, th: "max-sm:hidden", cell: "max-sm:hidden", block: "w-4" },
   { label: "Purchase", numeric: true, th: "max-md:hidden", cell: "max-md:hidden", block: "w-19 pointer-coarse:w-22" },
-  { label: "Value", numeric: true, th: "max-sm:pr-0", pad: "max-sm:pr-0", block: "w-19 pointer-coarse:w-22" },
-  { label: "Status", th: "pr-0 max-sm:hidden", cell: "max-sm:hidden", pad: "pr-0", block: "w-22 pointer-coarse:w-24", text: "text-meta" },
+  { label: "Value", numeric: true, block: "w-19 pointer-coarse:w-22" },
+  { label: "Status", th: "max-sm:hidden", cell: "max-sm:hidden", block: "w-22 pointer-coarse:w-24", text: "text-meta" },
 ];
 
 /**
@@ -41,10 +41,10 @@ export default function PortfolioLoading() {
         }))}
       />
       <PropertyFiltersPlaceholder />
-      <Table className="mt-4">
+      <Table bleed className="mt-4">
         <thead>
           <tr>
-            <Th className="pl-0">Property</Th>
+            <Th>Property</Th>
             {COLUMNS.map((c) => (
               <Th key={c.label} numeric={c.numeric} className={c.th}>
                 {c.label}
@@ -55,7 +55,7 @@ export default function PortfolioLoading() {
         <tbody aria-hidden="true" className="divide-y divide-border">
           {Array.from({ length: 8 }, (_, i) => (
             <tr key={i}>
-              <Cell className="pl-0" cell="w-full max-w-0">
+              <Cell cell="w-full max-w-0">
                 <span className="min-w-0 flex-1">
                   <Block text="text-body" className={rowWidth(i, ["w-40", "w-32", "w-44", "w-36"])} />
                   {/* The owning entity under the address. */}
@@ -63,7 +63,7 @@ export default function PortfolioLoading() {
                 </span>
               </Cell>
               {COLUMNS.map((c) => (
-                <Cell key={c.label} numeric={c.numeric} cell={c.cell} className={c.pad}>
+                <Cell key={c.label} numeric={c.numeric} cell={c.cell}>
                   <Block text={c.text ?? "text-body"} className={c.block} />
                 </Cell>
               ))}

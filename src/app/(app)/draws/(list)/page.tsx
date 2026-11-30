@@ -6,7 +6,7 @@ import { propertyOptions } from "@/lib/picker-options";
 import { FactStrip } from "@/components/fact-strip";
 import { Meter } from "@/components/meter";
 import { Money } from "@/components/money";
-import { EmptyState, PageHeader, RowCell, Table, Td, Th, pendingRowFill } from "@/components/ui";
+import { EmptyState, PageHeader, RowCell, Table, Td, Th, pendingRowFill, rowFill } from "@/components/ui";
 import { cn, fmtMoney } from "@/lib/utils";
 import { CurrentDraw } from "../current-draw";
 import { NewRehabButton } from "../new-rehab";
@@ -62,10 +62,10 @@ export default async function DrawsPage({ searchParams }: PageProps<"/draws">) {
           {view === "open" ? "No open rehabs. Add one to track its draws." : "No rehabs are done yet."}
         </EmptyState>
       ) : (
-        <Table className="mt-4">
+        <Table bleed className="mt-4">
           <thead>
             <tr>
-              <Th className="pl-0">Rehab</Th>
+              <Th>Rehab</Th>
               <Th className="max-sm:hidden">Current draw</Th>
               <Th numeric className="max-sm:hidden">
                 Requested
@@ -85,8 +85,8 @@ export default async function DrawsPage({ searchParams }: PageProps<"/draws">) {
             {rows.map(({ rehab, fig, current }) => {
               const href = `/draws/${rehab.id}`;
               return (
-                <tr key={rehab.id} className={cn("transition-colors duration-fast hover:bg-muted", pendingRowFill)}>
-                  <RowCell href={href} first cell="w-full max-w-0 sm:w-auto sm:max-w-none" className="pl-0 max-sm:py-2">
+                <tr key={rehab.id} className={cn("transition-colors duration-fast hover:bg-muted", pendingRowFill, rowFill)}>
+                  <RowCell href={href} first cell="w-full max-w-0 sm:w-auto sm:max-w-none" className="max-sm:py-2">
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-body text-foreground">{rehab.name}</span>
                       <span className="block truncate text-meta text-muted-foreground sm:hidden">

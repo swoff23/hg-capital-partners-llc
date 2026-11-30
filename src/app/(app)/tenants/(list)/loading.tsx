@@ -35,22 +35,22 @@ export default function TenantsLoading() {
         }
       />
       <TenantFiltersPlaceholder />
-      <Table className="mt-4">
+      <Table bleed className="mt-4">
         <thead>
           <tr>
-            <Th className="pl-0">Name</Th>
+            <Th>Name</Th>
             <Th className="hidden sm:table-cell">Home</Th>
-            <Th numeric className="pr-0 sm:pr-3">
+            <Th numeric>
               Rent
             </Th>
-            <Th className="hidden pr-0 sm:table-cell lg:pr-3">Lease ends</Th>
-            <Th className="hidden pr-0 lg:table-cell">Phone</Th>
+            <Th className="hidden sm:table-cell">Lease ends</Th>
+            <Th className="hidden lg:table-cell">Phone</Th>
           </tr>
         </thead>
         <tbody aria-hidden="true" className="divide-y divide-border">
           {NAMES.map((name, i) => (
             <tr key={i}>
-              <Td className="pl-0 max-sm:w-full max-sm:max-w-0">
+              <Td className="max-sm:w-full max-sm:max-w-0">
                 <Words text="text-body" widths={name} />
                 <div className="mt-0.5 sm:hidden">
                   <Block text="text-meta" className={rowWidth(i + 1, ["w-40", "w-32", "w-28"])} />
@@ -59,13 +59,13 @@ export default function TenantsLoading() {
               <Td className="hidden sm:table-cell">
                 <Block text="text-body" className={rowWidth(i, ["w-32", "w-28", "w-36"])} />
               </Td>
-              <Td numeric className="pr-0 sm:pr-3">
+              <Td numeric>
                 <Block text="text-body" className="ml-auto w-12" />
               </Td>
-              <Td className="hidden pr-0 sm:table-cell lg:pr-3">
+              <Td className="hidden sm:table-cell">
                 <Block text="text-body" className="w-16" />
               </Td>
-              <Td className="hidden pr-0 lg:table-cell">
+              <Td className="hidden lg:table-cell">
                 <Block text="text-body" className="w-24" />
               </Td>
             </tr>

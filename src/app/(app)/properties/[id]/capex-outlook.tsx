@@ -93,14 +93,14 @@ export function CapexForecastCard({
         {rows.length > 0 && (
           <div>
             {/* Below 480 the location moves under the asset and the age drops, so cost stays on screen. */}
-            <Table>
+            <Table bleed>
               <thead>
                 <tr>
-                  <Th className="pl-0 max-[480px]:hidden">Location</Th>
-                  <Th className="max-[480px]:pl-0">Asset</Th>
+                  <Th className="max-[480px]:hidden">Location</Th>
+                  <Th>Asset</Th>
                   <Th className="max-[480px]:hidden">Age</Th>
                   <Th>Due</Th>
-                  <Th numeric className="pr-0">
+                  <Th numeric>
                     Cost
                   </Th>
                 </tr>
@@ -110,8 +110,8 @@ export function CapexForecastCard({
                   const where = l.scope === "building" ? "text-foreground" : "text-fg-2";
                   return (
                     <tr key={idx}>
-                      <Td className={cn("pl-0 max-[480px]:hidden", where)}>{l.unitLabel}</Td>
-                      <Td className="text-foreground max-[480px]:pl-0">
+                      <Td className={cn("max-[480px]:hidden", where)}>{l.unitLabel}</Td>
+                      <Td className="text-foreground">
                         {l.type}
                         <span className={cn("block text-meta min-[480px]:hidden", where)}>{l.unitLabel}</span>
                       </Td>
@@ -119,7 +119,7 @@ export function CapexForecastCard({
                       <Td className={cn("num whitespace-nowrap", l.pastDue ? "text-destructive" : "text-fg-2")}>
                         {l.pastDue ? "Past due" : l.dueYear}
                       </Td>
-                      <Td numeric className="pr-0">
+                      <Td numeric>
                         <Money value={l.cost} />
                       </Td>
                     </tr>
@@ -129,13 +129,13 @@ export function CapexForecastCard({
               <tfoot>
                 {/* One cell per column, so the hidden ones drop out of the row the same way. */}
                 <tr className={grandTotalRow}>
-                  <Td className="whitespace-nowrap pl-0 max-[480px]:hidden">{totalLabel}</Td>
-                  <Td className="max-[480px]:pl-0">
+                  <Td className="whitespace-nowrap max-[480px]:hidden">{totalLabel}</Td>
+                  <Td>
                     <span className="whitespace-nowrap min-[480px]:hidden">{totalLabel}</span>
                   </Td>
                   <Td className="max-[480px]:hidden" />
                   <Td />
-                  <Td numeric className="pr-0">
+                  <Td numeric>
                     <Money value={selectedTotal} />
                   </Td>
                 </tr>

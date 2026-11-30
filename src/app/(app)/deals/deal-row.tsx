@@ -7,7 +7,7 @@ import { Money } from "@/components/money";
 import { StatusMenu } from "@/components/status-menu";
 import { Tooltip } from "@/components/tooltip";
 import { useToast } from "@/components/toast";
-import { RowCell, pendingRowFill } from "@/components/ui";
+import { RowCell, pendingRowFill, rowFill } from "@/components/ui";
 import { callAction } from "@/lib/action-result";
 import { dealStageLabel } from "@/lib/config";
 import { cn } from "@/lib/utils";
@@ -101,12 +101,12 @@ export function DealListRow({ deal }: { deal: DealRow }) {
   const note = deal.latestNote ? (deal.latestNote.day ? `${deal.latestNote.day} · ${deal.latestNote.text}` : deal.latestNote.text) : null;
 
   return (
-    <tr className={cn("group/row transition-colors", flash ? "bg-ok-tint" : cn("hover:bg-muted", pendingRowFill))}>
+    <tr className={cn("group/row transition-colors", rowFill, flash ? "bg-ok-tint" : cn("hover:bg-muted", pendingRowFill))}>
       {/* The first cell starts on the page gutter, under the title (section 5). */}
       <RowCell
         href={href}
         first
-        className={cn(dense, "flex-col items-start justify-center gap-0 pl-0 @max-[32.5rem]:py-2", deal.sourceUrl && "pr-8 @max-[32.5rem]:pr-0")}
+        className={cn(dense, "flex-col items-start justify-center gap-0 @max-[32.5rem]:py-2", deal.sourceUrl && "pr-8 @max-[32.5rem]:pr-3")}
         aside={
           deal.sourceUrl && (
             // A mouse sees it on the row's hover; touch, and the phone row, open the listing from the deal's sheet.
@@ -170,7 +170,7 @@ export function DealListRow({ deal }: { deal: DealRow }) {
         )}
       </RowCell>
 
-      <RowCell href={href} cell={COLUMN_DROP.updated} className={cn(dense, "num pr-0 text-meta text-muted-foreground")}>
+      <RowCell href={href} cell={COLUMN_DROP.updated} className={cn(dense, "num text-meta text-muted-foreground")}>
         <span className="truncate">{deal.updated}</span>
       </RowCell>
     </tr>

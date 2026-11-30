@@ -1,5 +1,5 @@
 import { requireUser } from "@/lib/auth";
-import { buttonClass, EmptyState, flushTable, grandTotalRow, Td, TextLink, Th } from "@/components/ui";
+import { buttonClass, EmptyState, grandTotalRow, rowFill, Td, TextLink, Th } from "@/components/ui";
 import { SandboxNotice, SourceLine, WarnMark } from "@/components/source-line";
 import { qbo } from "@/lib/quickbooks/config";
 import { getRentRoll } from "@/lib/quickbooks/queries";
@@ -113,7 +113,7 @@ export default async function RentRollPage({ searchParams }: PageProps<"/financi
 
           <div className="max-sm:hidden">
             <GridFrame>
-              <table className={cn("w-full text-body", flushTable)}>
+              <table className="w-full text-body">
                 <thead>
                   <tr>
                     <Th className={cn(pinned, "z-30 min-w-56")}>Property</Th>
@@ -130,7 +130,7 @@ export default async function RentRollPage({ searchParams }: PageProps<"/financi
                     // "Bought Aug 2026" when the purchase falls in the window, so its blank months read as not owned yet.
                     const bought = r.purchaseMonth && r.purchaseMonth > roll.months[0] ? r.purchaseMonth : null;
                     return (
-                      <tr key={r.propertyId} className="group/row hover:bg-muted">
+                      <tr key={r.propertyId} className={cn("group/row hover:bg-muted", rowFill)}>
                         <Td className={cn(pinned, "min-w-56 group-hover/row:bg-muted")}>
                           <TextLink href={`/properties/${r.propertyId}`}>{r.address}</TextLink>
                           {(bought || r.subsidyCents > 0 || r.ownerFundedCents > 0) && (

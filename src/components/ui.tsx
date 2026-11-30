@@ -680,10 +680,17 @@ export function FieldRow({ className, ...props }: React.ComponentProps<"div">) {
    sideways in its own box (TableFrame), so it never widens the page. While
    the table fits, Th sticks under the app bar. A caller's wrapper must not
    scroll or hide overflow, or the header can't stick: clip a card's corners
-   with overflow-clip, not overflow-hidden. */
-export function Table({ className, ...props }: React.ComponentProps<"table">) {
+   with overflow-clip, not overflow-hidden.
+
+   `bleed` is the page table (lists, statements): every cell keeps its 12px
+   padding and the box reaches 12px past the column on both sides
+   (`bleedFrame`), so the text, the header and the h1 share the gutter while a
+   row's hover fill (`rowFill`) reaches past the text, Linear style. The page
+   gutters (16, 24, 32) leave it room at every width. */
+export const bleedFrame = "-mx-3 w-[calc(100%+1.5rem)] max-w-none";
+export function Table({ className, bleed, ...props }: React.ComponentProps<"table"> & { bleed?: boolean }) {
   return (
-    <TableFrame>
+    <TableFrame className={bleed ? bleedFrame : undefined}>
       <table className={cn("w-full text-body", className)} {...props} />
     </TableFrame>
   );
@@ -715,16 +722,21 @@ export function Td({ className, numeric, ...props }: React.ComponentProps<"td"> 
   );
 }
 
+/**
+ * A table row's rounded corners, for a row that takes a fill (hover, a pending
+ * link, a flash). A row can't take a radius, so the row clips itself; the
+ * tooltip portals out, so nothing in the row draws past it.
+ */
+export const rowFill = "[clip-path:inset(0_round_var(--radius-md))]";
+
 /* ---------------- Statement rules (section 3) ----------------
-   A table on a finance screen sits flush with the page gutter: its first and
-   last cells drop their outer padding, so the h1, the header and column one
-   share an edge (`flushTable`). A grand total (portfolio NOI, the rent roll
+   A table on a finance screen is a `bleed` table, so the h1, the header and
+   column one share an edge. A grand total (portfolio NOI, the rent roll
    total, a CapEx forecast's total, a breakdown's net) takes a --foreground rule
    above, a 3px double rule below and weight 600 (`grandTotalRow`, on the row
    or on each cell); the 1px top edge of a double border draws as a single
    line. A subtotal row, when one comes, is a --line-strong rule above at
    weight 600. */
-export const flushTable = "[&_tr>*:first-child]:pl-0 [&_tr>*:last-child]:pr-0";
 export const grandTotalRow = "border-t border-b-3 border-double border-foreground font-semibold";
 
 /* ---------------- Misc ---------------- */
@@ -777,8 +789,8 @@ export const sheetWaitingFill = "bg-muted";
  * `pendingRowFill` beside its hover fill. 56px with a mouse, 60 on touch
  * (section 5 Density); a denser table
  * passes `min-h-10 pointer-coarse:min-h-12` in `className`. `cell` styles the
- * cell (when it drops, the first column's width); `className` its content,
- * with pl-0 and pr-0 putting the edge cells on the gutter. `aside` is
+ * cell (when it drops, the first column's width); `className` its content.
+ * `aside` is
  * positioned over the first cell beside its link, for a control that can't sit
  * inside it (a link nested in a link is invalid).
  */

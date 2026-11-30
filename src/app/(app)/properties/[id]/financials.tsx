@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { flushTable, Section, Table, Td, TextLink, chromeIconClass } from "@/components/ui";
+import { Section, Table, Td, TextLink, chromeIconClass } from "@/components/ui";
 import { FactStrip } from "@/components/fact-strip";
 import { Money } from "@/components/money";
 import { MoneyBars } from "@/components/money-bars";
@@ -114,7 +114,7 @@ export async function PropertyFinancialsCard({ propertyId }: { propertyId: strin
         {data.recentLines.length > 0 && (
           <div>
             <h3 className="mb-1 text-meta font-medium text-fg-2">Recent transactions</h3>
-            <Table className={flushTable}>
+            <Table bleed>
               <tbody className="divide-y divide-border">
                 {data.recentLines.map((l, i) => {
                   // Signed from the treatment: money in reads in --ok, money out takes the minus.

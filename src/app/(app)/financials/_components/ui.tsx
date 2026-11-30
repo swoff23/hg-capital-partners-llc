@@ -6,7 +6,7 @@ import { Money } from "@/components/money";
    works in cents; everything here shows whole dollars through Money. The
    shared pieces moved to src/components: FactStrip, MoneyBars, MonthBars,
    Meter and SourceLine (with WarnMark and Notice), and the statement rules
-   (`flushTable`, `grandTotalRow`) to ui.tsx. */
+   (`grandTotalRow`) to ui.tsx. */
 
 /**
  * Money for an amount in cents, shown as whole dollars: tabular, a true minus

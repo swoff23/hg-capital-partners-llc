@@ -7,7 +7,7 @@ import { ScopeButton } from "@/components/filter-bar";
 import { LinkPending } from "@/components/link-pending";
 import { Money } from "@/components/money";
 import { SortHeader } from "@/components/sort-header";
-import { EmptyState, LinkButton, PageHeader, Table, Td, Th, chromeIconClass, pendingRowFill } from "@/components/ui";
+import { EmptyState, LinkButton, PageHeader, Table, Td, Th, chromeIconClass, pendingRowFill, rowFill } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { TenantFilters } from "../filters";
 import { LaunchLinks } from "./launch-links";
@@ -85,21 +85,21 @@ export default async function TenantsPage({ searchParams }: PageProps<"/tenants"
           // the name over the home with the rent on the right; the Home and
           // Lease ends columns drop. Phone drops below lg, so a tablet keeps
           // its width for the rest.
-          <Table className="mt-4">
+          <Table bleed className="mt-4">
             <thead>
               <tr>
-                <SortHeader label="Name" field="name" defaultSort={DEFAULT_TENANT_SORT} className="pl-0" />
+                <SortHeader label="Name" field="name" defaultSort={DEFAULT_TENANT_SORT} />
                 <SortHeader label="Home" field="home" defaultSort={DEFAULT_TENANT_SORT} className="hidden sm:table-cell" />
-                <SortHeader label="Rent" field="rent" defaultSort={DEFAULT_TENANT_SORT} first="desc" numeric className="pr-0 sm:pr-3" />
-                <SortHeader label="Lease ends" field="ends" defaultSort={DEFAULT_TENANT_SORT} className="hidden pr-0 sm:table-cell lg:pr-3" />
-                <Th className="hidden pr-0 lg:table-cell">Phone</Th>
+                <SortHeader label="Rent" field="rent" defaultSort={DEFAULT_TENANT_SORT} first="desc" numeric />
+                <SortHeader label="Lease ends" field="ends" defaultSort={DEFAULT_TENANT_SORT} className="hidden sm:table-cell" />
+                <Th className="hidden lg:table-cell">Phone</Th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
               {rows.map((r) => (
                 // The whole row opens the lease, as the Contractors rows open theirs: one link covers it.
-                <tr key={`${r.leaseId}:${r.tenantId}`} className={cn("relative transition-colors hover:bg-muted", pendingRowFill)}>
-                  <Td className="pl-0 max-sm:w-full max-sm:max-w-0">
+                <tr key={`${r.leaseId}:${r.tenantId}`} className={cn("relative transition-colors hover:bg-muted", pendingRowFill, rowFill)}>
+                  <Td className="max-sm:w-full max-sm:max-w-0">
                     <Link href={`/tenants/${r.leaseId}`} className="absolute inset-0 -outline-offset-2">
                       <span className="sr-only">
                         {r.fullName}, {r.home}
@@ -110,11 +110,11 @@ export default async function TenantsPage({ searchParams }: PageProps<"/tenants"
                     <p className="mt-0.5 truncate text-meta text-muted-foreground sm:hidden">{r.home}</p>
                   </Td>
                   <Td className="hidden text-fg-2 sm:table-cell">{r.home}</Td>
-                  <Td numeric className="pr-0 sm:pr-3">
+                  <Td numeric>
                     {r.rent === null ? EMPTY : <Money value={r.rent} />}
                   </Td>
-                  <Td className="hidden whitespace-nowrap pr-0 text-fg-2 sm:table-cell lg:pr-3">{r.leaseEnds}</Td>
-                  <Td className="num hidden whitespace-nowrap pr-0 text-fg-2 lg:table-cell">{r.phone ?? EMPTY}</Td>
+                  <Td className="hidden whitespace-nowrap text-fg-2 sm:table-cell">{r.leaseEnds}</Td>
+                  <Td className="num hidden whitespace-nowrap text-fg-2 lg:table-cell">{r.phone ?? EMPTY}</Td>
                 </tr>
               ))}
             </tbody>

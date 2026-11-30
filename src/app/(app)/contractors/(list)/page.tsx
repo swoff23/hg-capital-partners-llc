@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { ScopeButton } from "@/components/filter-bar";
-import { Badge, PageHeader, Table, Td, Th, EmptyState, pendingRowFill, textLinkClass } from "@/components/ui";
+import { Badge, PageHeader, Table, Td, Th, EmptyState, pendingRowFill, rowFill, textLinkClass } from "@/components/ui";
 import { LinkPending } from "@/components/link-pending";
 import { TagOverflow } from "@/components/tags-field";
 import { docOnFile, telHref } from "@/lib/contacts";
@@ -100,18 +100,18 @@ export default async function ContractorsPage({ searchParams }: PageProps<"/cont
           // phone beside it; the company, trades and docs columns drop. The
           // Status column shows from md (a tablet); narrower, the status badge
           // sits by the name, leading the subline on a phone.
-          <Table className="mt-4">
+          <Table bleed className="mt-4">
             <thead>
               <tr>
-                <Th className="pl-0">Name</Th>
+                <Th>Name</Th>
                 <Th className="hidden sm:table-cell">Company</Th>
                 {/* A share of the width: the tags take what the column has and end in "+2", never widen it.
                     A quarter from md to lg, so the name keeps its room beside the Status column on a tablet. */}
                 <Th className="hidden w-1/3 sm:table-cell md:w-1/4 lg:w-1/3">Trades</Th>
-                <Th className="pr-0 sm:pr-3">Phone</Th>
-                <Th className="hidden pr-0 sm:table-cell md:pr-3">Docs</Th>
+                <Th>Phone</Th>
+                <Th className="hidden sm:table-cell">Docs</Th>
                 {/* The onboarding status, named as the Status filter is; the last column, as on Properties. */}
-                <Th className="hidden pr-0 md:table-cell">Status</Th>
+                <Th className="hidden md:table-cell">Status</Th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -153,8 +153,8 @@ export default async function ContractorsPage({ searchParams }: PageProps<"/cont
                 return (
                   // The whole row opens the contractor, as TaskRow does: one link
                   // covers the row, and the phone and document links sit above it.
-                  <tr key={c.id} className={cn("relative transition-colors hover:bg-muted", pendingRowFill)}>
-                    <Td className="pl-0 max-sm:w-full max-sm:max-w-0">
+                  <tr key={c.id} className={cn("relative transition-colors hover:bg-muted", pendingRowFill, rowFill)}>
+                    <Td className="max-sm:w-full max-sm:max-w-0">
                       <Link href={`/contractors/${c.id}`} className="absolute inset-0 -outline-offset-2">
                         <span className="sr-only">{c.fullName}</span>
                         <LinkPending />
@@ -182,7 +182,7 @@ export default async function ContractorsPage({ searchParams }: PageProps<"/cont
                     </Td>
                     <Td className="hidden text-fg-2 sm:table-cell">{c.company ?? EMPTY}</Td>
                     <Td className="hidden sm:table-cell">{names.length > 0 ? <TagOverflow tags={names} /> : EMPTY}</Td>
-                    <Td className="num whitespace-nowrap pr-0 sm:pr-3">
+                    <Td className="num whitespace-nowrap">
                       {c.phone ? (
                         <ContactLink href={telHref(c.phoneE164 ?? c.phone)} className="relative">
                           {c.phone}
@@ -191,14 +191,14 @@ export default async function ContractorsPage({ searchParams }: PageProps<"/cont
                         EMPTY
                       )}
                     </Td>
-                    <Td className="hidden whitespace-nowrap pr-0 text-fg-2 sm:table-cell md:pr-3">
+                    <Td className="hidden whitespace-nowrap text-fg-2 sm:table-cell">
                       {w9}
                       {w9 && coi && " · "}
                       {coi}
                       {!w9 && !coi && EMPTY}
                     </Td>
                     {/* No login and never in setup is the empty dash. */}
-                    <Td className="hidden whitespace-nowrap pr-0 md:table-cell">{statusBadge || EMPTY}</Td>
+                    <Td className="hidden whitespace-nowrap md:table-cell">{statusBadge || EMPTY}</Td>
                   </tr>
                 );
               })}

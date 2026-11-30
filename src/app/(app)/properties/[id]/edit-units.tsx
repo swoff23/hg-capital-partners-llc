@@ -7,7 +7,7 @@ import { ConfirmDialog } from "@/components/confirm-dialog";
 import { Menu, MenuItem, MenuTrigger } from "@/components/menu";
 import { Meter } from "@/components/meter";
 import { Money } from "@/components/money";
-import { AddRow, Button, SaveError, Section, Table, Td, Th, buttonClass, sheetWaitingFill, textLinkClass } from "@/components/ui";
+import { AddRow, Button, SaveError, Section, Table, Td, Th, buttonClass, rowFill, sheetWaitingFill, textLinkClass } from "@/components/ui";
 import { useLazyModule, warmOnIntent } from "@/components/use-lazy-module";
 import { useRun } from "@/components/use-run";
 import { lockboxIsShared, type CapexRules, type PropertyUnit, type UnitUtilities } from "@/lib/property-types";
@@ -478,16 +478,16 @@ function ReadUnit({
             </span>
             <Meter value={datedCount} max={equipment.length} label={`${name} equipment with an install year`} valueText={`${datedCount} of ${equipment.length} dated`} className="w-16" />
           </p>
-          <Table className="min-w-160">
+          <Table bleed className="min-w-160">
             <thead>
               <tr>
-                <Th className="pl-0">Type</Th>
+                <Th>Type</Th>
                 <Th>Model #</Th>
                 <Th>Comments</Th>
                 <Th>Year</Th>
                 <Th>Age</Th>
                 <Th>Status</Th>
-                <Th numeric className="pr-0">
+                <Th numeric>
                   Cost
                 </Th>
               </tr>
@@ -504,11 +504,11 @@ function ReadUnit({
                     onClick={() => onEditEquipment(j)}
                     onPointerEnter={unitSheet.warm}
                     aria-busy={j === waitingItem || undefined}
-                    className={cn("transition-colors pointer-fine:cursor-pointer pointer-fine:hover:bg-muted", j === waitingItem && sheetWaitingFill)}
+                    className={cn("transition-colors pointer-fine:cursor-pointer pointer-fine:hover:bg-muted", j === waitingItem && sheetWaitingFill, rowFill)}
                     // Where a search hit on the model lands (find-on-arrival.tsx).
                     id={u.id ? findElementId(equipmentTarget(u.id, j)) : undefined}
                   >
-                    <Td className="pl-0 text-fg-2">
+                    <Td className="text-fg-2">
                       <button type="button" aria-label={`Edit ${e.type || `equipment ${j + 1}`}`} onFocus={unitSheet.warm} className="text-left">
                         {e.type || <span className="text-muted-foreground">—</span>}
                       </button>
@@ -520,7 +520,7 @@ function ReadUnit({
                     <Td className="whitespace-nowrap">
                       <EquipmentStatusText status={status} />
                     </Td>
-                    <Td numeric className="whitespace-nowrap pr-0">
+                    <Td numeric className="whitespace-nowrap">
                       {(status === "Replace" || status === "Monitor") && cost != null ? (
                         <>
                           <Money value={cost} />

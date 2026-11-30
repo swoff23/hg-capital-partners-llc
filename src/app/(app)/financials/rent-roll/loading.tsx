@@ -1,5 +1,5 @@
 import { Block, LoadingScreen, rowWidth } from "@/components/skeleton";
-import { Td, Th, flushTable } from "@/components/ui";
+import { Td, Th } from "@/components/ui";
 import { todayYmdEastern } from "@/lib/dates";
 import { trailingMonths } from "@/lib/quickbooks/months";
 import { fmtMonth } from "@/lib/quickbooks/period";
@@ -43,7 +43,7 @@ export default function RentRollLoading() {
 
       <div className="max-sm:hidden">
         <GridFrame>
-          <table className={cn("w-full text-body", flushTable)}>
+          <table className="w-full text-body">
             <thead>
               <tr>
                 <Th className={cn(pinned, "z-30 min-w-56")}>Property</Th>

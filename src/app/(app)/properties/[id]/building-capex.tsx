@@ -6,7 +6,7 @@ import { Meter } from "@/components/meter";
 import { Money } from "@/components/money";
 import { NumberInput, numberHelper, numberProblem } from "@/components/number-input";
 import { ChevronDown, ChevronUp } from "lucide-react";
-import { FormField, Input, Table, Td, Th, addRowClass } from "@/components/ui";
+import { FormField, Input, Table, Td, Th, addRowClass, rowFill } from "@/components/ui";
 import { useRun } from "@/components/use-run";
 import { stableJson } from "@/lib/drafts";
 import { cn, fmtMoney } from "@/lib/utils";
@@ -125,15 +125,15 @@ export function BuildingSystems({
 
       {shown && (
       /* Reading on a phone, the type and age drop so the cost stays on screen, and below 360 the status moves under the name. */
-      <Table>
+      <Table bleed>
         <thead>
           <tr>
-            <Th className="pl-0">Component</Th>
+            <Th>Component</Th>
             <Th className={typeHidden}>Type</Th>
             <Th>Year</Th>
             <Th className={phoneHidden}>Age</Th>
             <Th className={narrowHidden}>Status</Th>
-            <Th numeric className="pr-0">
+            <Th numeric>
               Cost
             </Th>
           </tr>
@@ -144,8 +144,8 @@ export function BuildingSystems({
             const rs = rowFor(item);
             const showCost = rs.status === "Monitor" || rs.status === "Replace";
             return (
-              <tr key={item.key} onClick={() => openSheet(item.key)} className="transition-colors pointer-fine:cursor-pointer pointer-fine:hover:bg-muted">
-                <Td className="pl-0 align-middle text-foreground min-[480px]:whitespace-nowrap">
+              <tr key={item.key} onClick={() => openSheet(item.key)} className={cn("transition-colors pointer-fine:cursor-pointer pointer-fine:hover:bg-muted", rowFill)}>
+                <Td className="align-middle text-foreground min-[480px]:whitespace-nowrap">
                   {/* The row opens it with a click; this is the keyboard's way in, and names what it opens. */}
                   <button type="button" aria-label={`Edit ${item.label}`} className="text-left">
                     {item.label}
@@ -165,7 +165,7 @@ export function BuildingSystems({
                 <Td className={cn("whitespace-nowrap align-middle", narrowHidden)}>
                   <EquipmentStatusText status={rs.status} />
                 </Td>
-                <Td numeric className="pr-0 align-middle">
+                <Td numeric className="align-middle">
                   {showCost ? (
                     <>
                       <span className="whitespace-nowrap">

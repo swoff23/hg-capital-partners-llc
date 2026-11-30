@@ -3,7 +3,7 @@
 import { useMemo, useOptimistic, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Lock } from "lucide-react";
-import { Badge, Button, EmptyState, flushTable, Table, Td, Th } from "@/components/ui";
+import { Badge, Button, EmptyState, Table, Td, Th } from "@/components/ui";
 import { PhotoThumb } from "@/components/photo-thumb";
 import { SearchInput } from "@/components/search-field";
 import { Select } from "@/components/select";
@@ -156,7 +156,7 @@ export function ClassMappingTable({
   return (
     // Below sm each class is a block: its name and badge, then the pick at full width under it, so a long
     // property name isn't squeezed beside a wrapping class name (a table cell's width follows its text).
-    <Table className={cn(flushTable, "max-sm:block")}>
+    <Table bleed className="max-sm:block">
       <thead className="max-sm:sr-only">
         <tr>
           <Th>Class</Th>
@@ -177,7 +177,7 @@ export function ClassMappingTable({
                 <span className="mr-2 [overflow-wrap:anywhere]">{c.fqn}</span>
                 {badges(c)}
               </Td>
-              <Td className={cn(cell, "max-sm:block max-sm:pl-0 max-sm:pt-0 sm:w-80")}>
+              <Td className={cn(cell, "max-sm:block max-sm:pt-0 sm:w-80")}>
                 <Select
                   aria-label={`Maps to for ${c.fqn}`}
                   title={`${classLeaf(c.fqn)} maps to`}
@@ -236,7 +236,7 @@ export function AccountCategoryTable({ accounts }: { accounts: AccountRow[] }) {
       ) : (
         // Below sm each account is a block: its name, with the type under it, then the pick at full width, so a
         // long account name isn't squeezed beside a 212px select (a table cell's width follows its text).
-        <Table className={cn(flushTable, "max-sm:block")}>
+        <Table bleed className="max-sm:block">
           <thead className="max-sm:sr-only">
             <tr>
               <Th>Account</Th>
@@ -265,7 +265,7 @@ export function AccountCategoryTable({ accounts }: { accounts: AccountRow[] }) {
                     <span className="block text-meta text-muted-foreground sm:hidden">{a.acctType || a.classification}</span>
                   </Td>
                   <Td className={cn(cell, "text-fg-2 max-sm:hidden")}>{a.acctType || a.classification}</Td>
-                  <Td className={cn(cell, "max-sm:block max-sm:pl-0 max-sm:pt-0 sm:w-72")}>
+                  <Td className={cn(cell, "max-sm:block max-sm:pt-0 sm:w-72")}>
                     <Select
                       aria-label={`Category of ${a.fqn}`}
                       title="Category"

@@ -51,13 +51,13 @@ export function DealsListSkeleton() {
       <DealFiltersPlaceholder />
       <div className="mt-4 @container">
         <ColumnWidthsProvider>
-          <Table style={{ tableLayout: "fixed" }}>
+          <Table bleed style={{ tableLayout: "fixed" }}>
             <Cols />
             <thead>
               <tr>
-                <Th className="pl-0">{DEAL_FIELD_LABEL.address}</Th>
+                <Th>{DEAL_FIELD_LABEL.address}</Th>
                 {COLUMNS.map((c) => (
-                  <Th key={c.key} numeric={c.numeric} className={cn(COLUMN_DROP[c.key], c.key === "updated" && "pr-0")}>
+                  <Th key={c.key} numeric={c.numeric} className={COLUMN_DROP[c.key]}>
                     {c.label}
                   </Th>
                 ))}
@@ -66,7 +66,7 @@ export function DealsListSkeleton() {
             <tbody aria-hidden="true" className="divide-y divide-border">
               {Array.from({ length: 10 }, (_, i) => (
                 <tr key={i}>
-                  <Cell className="flex-col items-start justify-center gap-0 pl-0 @max-[32.5rem]:py-2">
+                  <Cell className="flex-col items-start justify-center gap-0 @max-[32.5rem]:py-2">
                     <Block text="text-body" className={rowWidth(i, ["w-40", "w-32", "w-44", "w-36"])} />
                     {/* The phone row's subline: the stage and the asking price. */}
                     <span className="mt-0.5 hidden w-full @max-[32.5rem]:block">
@@ -74,7 +74,7 @@ export function DealsListSkeleton() {
                     </span>
                   </Cell>
                   {COLUMNS.map((c) => (
-                    <Cell key={c.key} numeric={c.numeric} cell={COLUMN_DROP[c.key]} className={cn(c.key === "updated" && "pr-0")}>
+                    <Cell key={c.key} numeric={c.numeric} cell={COLUMN_DROP[c.key]}>
                       <Block text={c.text ?? "text-body"} className={c.block} />
                     </Cell>
                   ))}
