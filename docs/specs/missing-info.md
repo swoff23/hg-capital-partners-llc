@@ -75,7 +75,7 @@ Their own rows with a date, as key dates are today. They aren't part of the Miss
 | Row | When it shows | Clears with | Production |
 |---|---|---|---|
 | Loan maturity, insurance renewal, rental registration | As today: 90, 60, 60 days ahead, then Late | Moving the date | unchanged |
-| **Lease ends** (new, D5) | 30 days before the notice deadline. The deadline is the term's end less 30 days (stay under a year), 60 days (1 to 2 years) or 90 days (over 2 years, or unknown), counted from `movesIn` to the end | A renewal term, a move-out date, Month to month (adds a term with no end at the same rent), or Doesn't apply | 3 leases end in the next 4 months |
+| **Lease ends** (new, D5) | 30 days before the notice deadline. The deadline is the term's end less 30, 60 or 90 days. Both the stay (`movesIn` to the end, end day counted) and the last term count, and the longer one decides: 60 days at a year or more, 90 at two years or more or with no move-in, otherwise 30 (RPL 226-c) | A renewal term, a move-out date, Month to month (adds a term with no end at the same rent), or Doesn't apply | 3 leases end in the next 4 months |
 
 The lease-end row's title is "Lease ends Mar 31", its detail the home ("767 Prospect · Front", `homeLabel`), and its date column the notice deadline. It reads Due, then Late in `--destructive` once the notice deadline passes (call 2). It opens the lease page.
 

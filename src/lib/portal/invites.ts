@@ -7,7 +7,7 @@ import { hashPassword } from "@/lib/password";
 import { RateLimiter } from "@/lib/rate-limit";
 import { readContactPatch } from "@/lib/contractors/contact-fields";
 import { inviteExpiresAt, inviteState } from "@/lib/contractors/onboarding";
-import { createPortalAccountIn, PortalAccountError, type Staff } from "./accounts-core";
+import { createPortalAccountIn, PortalAccountError, recordJoinSignInIn, type Staff } from "./accounts-core";
 import { checkNewPassword, looksLikeEmail, normalizeEmail, PASSWORD_MESSAGES } from "./credentials";
 import { startPortalSession } from "./session";
 import { hashToken, isWellFormedToken, newToken, signupLinkToken } from "./tokens";
@@ -279,6 +279,7 @@ export async function acceptInvite(token: string, input: { email: string; passwo
       if (claimed.count === 0) throw new InviteError(USED_LINE);
       await assertEmailFree(tx, email);
       const account = await createPortalAccountIn(tx, contactId, email, passwordHash, null, { chosenPassword: true, via: "invite" });
+      await recordJoinSignInIn(tx, account.id, contactId, ipHash, "invite");
       return account.id;
     });
   } catch (err) {
@@ -324,6 +325,7 @@ export async function signUpWithLink(
         select: { id: true },
       });
       const account = await createPortalAccountIn(tx, contact.id, email, passwordHash, null, { chosenPassword: true, via: "link" });
+      await recordJoinSignInIn(tx, account.id, contact.id, ipHash, "link");
       return account.id;
     });
   } catch (err) {

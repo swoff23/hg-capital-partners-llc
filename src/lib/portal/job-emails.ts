@@ -6,8 +6,9 @@
  * "Job emails" switch on their Portal access card is on.
  *
  * The first sign-in is `lastSignInAt`, written by authenticatePortalAccount
- * on any sign-in, the starting password's included. A staff password reset
- * leaves it set, so it never makes a contractor quiet again.
+ * on any sign-in, the starting password's included, by a sign-in link, and
+ * by joining with an invite or the sign-up link (invites.ts). A staff
+ * password reset leaves it set, so it never makes a contractor quiet again.
  *
  * Password reset emails and the partners' emails about what a contractor did
  * don't read this.

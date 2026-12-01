@@ -8,6 +8,7 @@ import { getEnv } from "@/lib/env";
 import { logError } from "@/lib/log";
 import { firstName } from "@/lib/names";
 import { activeTask } from "@/lib/task-scope";
+import { upsertAutoTaskWith } from "./auto-tasks";
 import { asEditorConflict } from "./conflicts";
 import * as core from "./core";
 import { contactsWhoSaw, deleteEmailNote, emailStatesIn } from "./delivery";
@@ -397,22 +398,9 @@ export async function restoreChecklistItem(snapshot: core.ChecklistSnapshot, p: 
 
 /* ---------------- Auto (system) tasks ---------------- */
 
-/**
- * Idempotent reminder task keyed on `Task.autoKey`. Re-running only rewrites
- * the title + due date — never status or assignee — so a completed or
- * reassigned reminder is left alone. Used by the property key-date sync.
- * (The rest of the reminder fix, rolling a done reminder to next year, is
- * week 2 in docs/asana-migration-plan.md.)
- */
+/** The reminder Task a property's key date keeps, by `Task.autoKey`: the rules are in ./auto-tasks. */
 export async function upsertAutoTask(autoKey: string, propertyId: string, title: string, dueDate: Date): Promise<void> {
-  const existing = await prisma.task.findUnique({ where: { autoKey }, select: { id: true } });
-  if (existing) {
-    await prisma.task.update({ where: { autoKey }, data: { title, dueDate } });
-    return;
-  }
-  await prisma.$transaction((tx) =>
-    core.createTask(tx, { title, dueDate: dueDate.toISOString().slice(0, 10), propertyId, autoKey }, systemPrincipal("Property reminder")),
-  );
+  await upsertAutoTaskWith(prisma, autoKey, propertyId, title, dueDate, systemPrincipal("Property reminder"));
 }
 
 /**

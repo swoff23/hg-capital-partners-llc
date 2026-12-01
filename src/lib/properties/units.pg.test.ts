@@ -1,11 +1,13 @@
 import test, { after, before } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import type { PrismaClient } from "@prisma/client";
 import { FieldError } from "@/lib/action-result";
 import { toYmd } from "@/lib/dates";
 import { makeClient } from "@/lib/db-client";
-import type { PropertyUnit } from "@/lib/property-types";
+import { parseUnits, type PropertyUnit } from "@/lib/property-types";
 import { scratchRows } from "@/lib/scratch-rows";
 import type { Principal } from "@/lib/tasks/core";
 import { UNIT_GONE, createLease, createLeaseIn, patchLease } from "@/lib/tenants/core";
@@ -77,7 +79,7 @@ async function property(units: { id: string; label: string }[]): Promise<string>
   return p.id;
 }
 
-async function lease(propertyId: string, unitId: string, movesIn: string, movesOut?: string): Promise<string> {
+async function lease(propertyId: string, unitId: string | null, movesIn: string, movesOut?: string): Promise<string> {
   const { id } = await createLease(prisma, { propertyId, unitId, tenants: [{ new: { fullName: `${run} Tenant` } }], movesIn, movesOut }, null);
   return id;
 }
@@ -272,5 +274,125 @@ test(
     // Clearing Moves out would make them live at Front now.
     await assert.rejects(patchLease(prisma, old, { movesOut: null }), FieldError);
     assert.equal(toYmd((await prisma.lease.findUniqueOrThrow({ where: { id: old }, select: { movesOut: true } })).movesOut), "2021-01-01");
+  },
+);
+
+/** Where each of the property's leases is now: its unit id and label. */
+async function leaseHomes(propertyId: string): Promise<Record<string, [string | null, string | null]>> {
+  const rows = await prisma.lease.findMany({ where: { propertyId }, select: { id: true, unitId: true, unitLabel: true } });
+  return Object.fromEntries(rows.map((l) => [l.id, [l.unitId, l.unitLabel]]));
+}
+
+async function unitIdsOf(propertyId: string): Promise<string[]> {
+  const p = await prisma.property.findUniqueOrThrow({ where: { id: propertyId }, select: { units: true } });
+  return parseUnits(p.units).map((u) => u.id ?? "");
+}
+
+const adding = (...labels: string[]) => (stored: PropertyUnit[]) => [...stored, ...labels.map((label) => ({ label }))];
+
+test("a whole-house lease moves onto the house's unit once there is one, past leases included", { skip }, async () => {
+  const pid = await property([]);
+  const past = await lease(pid, null, "2020-01-01", "2021-01-01");
+  const now = await lease(pid, null, "2025-03-01");
+  const written = await save(pid, adding("House"));
+  const [house] = await unitIdsOf(pid);
+  assert.ok(house);
+  assert.deepEqual(await leaseHomes(pid), { [past]: [house, "House"], [now]: [house, "House"] });
+  assert.deepEqual([...written.leases].sort(), [past, now].sort(), "the leases it moved, for their pages");
+  // The household is the unit's now, so deleting the unit is refused as for any unit with tenants.
+  await assert.rejects(save(pid, without(house)), /House has current tenants/);
+});
+
+test("a house-meter row isn't a unit, so the lease goes to the one rentable unit beside it", { skip }, async () => {
+  const pid = await property([]);
+  const now = await lease(pid, null, "2025-03-01");
+  await save(pid, adding("HSE (house)", "Main"));
+  const ids = await unitIdsOf(pid);
+  assert.deepEqual(await leaseHomes(pid), { [now]: [ids[1], "Main"] });
+});
+
+test("adding two units at once leaves a whole-house lease where it is: which one it's in is a partner's call", { skip }, async () => {
+  const pid = await property([]);
+  const now = await lease(pid, null, "2025-03-01");
+  assert.deepEqual((await save(pid, adding("Up", "Down"))).leases, []);
+  assert.deepEqual(await leaseHomes(pid), { [now]: [null, null] });
+});
+
+test("a whole-house lease that overlaps one already on the unit stays put, and one that doesn't moves", { skip }, async () => {
+  const pid = await property([]);
+  const past = await lease(pid, null, "2020-01-01", "2021-01-01");
+  const stuck = await lease(pid, null, "2025-03-01");
+  // The unit was added before this fix, and a second household entered on it while the first read as vacant.
+  await prisma.property.update({ where: { id: pid }, data: { units: [{ id: "house", label: "House" }] } });
+  const second = await lease(pid, "house", "2025-06-01");
+  await save(pid, (stored) => stored);
+  assert.deepEqual(await leaseHomes(pid), { [past]: ["house", "House"], [stuck]: [null, null], [second]: ["house", "House"] });
+});
+
+test("the migration moves leases already stuck by the same rules", { skip }, async () => {
+  const sql = readFileSync(join(process.cwd(), "prisma/migrations/20261201120100_whole_house_leases_onto_unit/migration.sql"), "utf8");
+  // One house added after its lease: moves, with the label trimmed.
+  const one = await property([]);
+  const oneLease = await lease(one, null, "2025-03-01");
+  // A house-meter row beside the one unit: still one rentable unit.
+  const meter = await property([]);
+  const meterLease = await lease(meter, null, "2025-03-01");
+  // Two units: stays.
+  const two = await property([]);
+  const twoLease = await lease(two, null, "2025-03-01");
+  // A unit with no lasting id yet: stays until a units save gives it one.
+  const noId = await property([]);
+  const noIdLease = await lease(noId, null, "2025-03-01");
+  // A second household already on the unit: the overlapping one stays, the past one moves.
+  const taken = await property([]);
+  const takenPast = await lease(taken, null, "2020-01-01", "2021-01-01");
+  const takenStuck = await lease(taken, null, "2025-03-01");
+  await prisma.property.update({ where: { id: one }, data: { units: [{ id: "h1", label: " House " }] } });
+  await prisma.property.update({ where: { id: meter }, data: { units: [{ id: "m0", label: "HSE (house)" }, { id: "m1", label: "Main" }] } });
+  await prisma.property.update({ where: { id: two }, data: { units: [{ id: "up", label: "Up" }, { id: "down", label: "Down" }] } });
+  await prisma.property.update({ where: { id: noId }, data: { units: [{ label: "House" }] } });
+  await prisma.property.update({ where: { id: taken }, data: { units: [{ id: "t1", label: "House" }] } });
+  const takenSecond = await lease(taken, "t1", "2025-06-01");
+
+  await prisma.$executeRawUnsafe(sql);
+  await prisma.$executeRawUnsafe(sql);
+
+  assert.deepEqual(await leaseHomes(one), { [oneLease]: ["h1", "House"] });
+  assert.deepEqual(await leaseHomes(meter), { [meterLease]: ["m1", "Main"] });
+  assert.deepEqual(await leaseHomes(two), { [twoLease]: [null, null] });
+  assert.deepEqual(await leaseHomes(noId), { [noIdLease]: [null, null] });
+  assert.deepEqual(await leaseHomes(taken), { [takenPast]: ["t1", "House"], [takenStuck]: [null, null], [takenSecond]: ["t1", "House"] });
+});
+
+test(
+  "a date edit that waited on the save moving its lease onto the unit is checked against that unit's leases",
+  { skip, timeout: 30_000 },
+  async () => {
+    const pid = await property([]);
+    const whole = await lease(pid, null, "2025-03-01", "2026-05-01");
+    // The unit was added before this fix, and the next household entered on it.
+    await prisma.property.update({ where: { id: pid }, data: { units: [{ id: "house", label: "House" }] } });
+    await lease(pid, "house", "2026-06-01");
+    const { updatedAt } = await prisma.property.findUniqueOrThrow({ where: { id: pid }, select: { updatedAt: true } });
+    let patching: Promise<string> | null = null;
+    let waited = false;
+    // The save has moved the lease onto House and not yet committed when the edit starts; the edit reads the lease
+    // as whole-house, then waits for the property.
+    await prisma.$transaction(
+      async (tx) => {
+        await writeUnitsTx(tx, pid, updatedAt.toISOString(), staff, null, (stored) => stored, { today: TODAY });
+        const [{ backend }] = await tx.$queryRaw<{ backend: number }[]>`SELECT pg_backend_pid() AS backend`;
+        let ended = false;
+        patching = outcome(patchLease(prisma, whole, { movesOut: "2026-08-01" }));
+        void patching.then(() => (ended = true));
+        waited = await waitedOn(backend, () => ended);
+      },
+      { maxWait: 10_000, timeout: 20_000 },
+    );
+    assert.ok(waited, "the edit never waited on the save");
+    assert.equal(await patching, "Another lease at House overlaps these dates.");
+    const after = await prisma.lease.findUniqueOrThrow({ where: { id: whole }, select: { unitId: true, movesOut: true } });
+    assert.equal(after.unitId, "house");
+    assert.equal(toYmd(after.movesOut), "2026-05-01", "the overlapping dates were never written");
   },
 );

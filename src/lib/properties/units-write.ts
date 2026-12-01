@@ -12,8 +12,8 @@ import {
   type PropertyUnit,
 } from "@/lib/property-types";
 import { renameTaskUnits, type Principal, type Tx } from "@/lib/tasks/core";
-import { unitHasTenants } from "@/lib/tenants/core";
-import { leaseStatus, type StayDates } from "@/lib/tenants/status";
+import { rentableUnits, unitHasTenants } from "@/lib/tenants/core";
+import { leaseStatus, staysOverlap, type StayDates } from "@/lib/tenants/status";
 
 /**
  * The one write to a property's units list, inside the caller's transaction:
@@ -25,8 +25,9 @@ import { leaseStatus, type StayDates } from "@/lib/tenants/status";
  * apart from a removed one and an added one, and everything that names a unit
  * follows in the same transaction: tasks and listings by the old label
  * (G2C-001), leases by the unit's id (docs/specs/tenants.md section 3). A
- * save that removes a unit with current or upcoming tenants is refused
- * (decision 6), and then nothing is written.
+ * lease made while the property had no units moves onto its one unit once
+ * it has one (moveWholeHouseLeases). A save that removes a unit with current
+ * or upcoming tenants is refused (decision 6), and then nothing is written.
  */
 
 export type UnitsWritten = {
@@ -87,7 +88,8 @@ export async function writeUnitsTx(
   // Lockbox photos this save stopped using: deleted once it has landed.
   const kept = lockboxPhotoPaths(stored);
   const dropped = [...lockboxPhotoPaths(before)].filter((path) => !kept.has(path));
-  const leases = await followUnitLabels(tx, id, stored);
+  const moved = await moveWholeHouseLeases(tx, id, stored);
+  const leases = [...new Set([...moved, ...(await followUnitLabels(tx, id, stored))])];
   if (renames.length === 0) return { listings: 0, tasks: [], leases, countChanged, dropped };
   // Listings name their unit by label too. Each is matched against the old labels, so a swap swaps.
   const listings = await tx.listing.findMany({ where: { propertyId: id }, select: { id: true, unitLabel: true } });
@@ -136,6 +138,34 @@ export function tenantedUnitLine(name: string, leases: readonly StayDates[], tod
     .sort();
   if (coming.length === 0 || leases.some((l) => leaseStatus(l, today) === "current")) return `${unit} has current tenants. End their lease first.`;
   return `${unit} has tenants moving in ${fmtDay(coming[0], { year: "auto", now: today })}. Delete their lease first.`;
+}
+
+/**
+ * A lease made while the property had no units is the whole house's
+ * (unitId null, tenants/core.ts resolveUnit). Once the property has exactly
+ * one rentable unit, that unit is the house, so those leases move onto it,
+ * past ones included: everything that asks who lives there (the job page,
+ * the property's Tenants, Missing info) looks a unit up by its id, so a lease
+ * left behind reads as a vacant home. With two or more units, which one a
+ * lease is in is a partner's call, so they stay as they are. A lease that
+ * would share a night with one already on the unit stays too, so the unit
+ * never holds two households at once. Returns the leases it moved.
+ */
+async function moveWholeHouseLeases(tx: Tx, propertyId: string, units: readonly PropertyUnit[]): Promise<string[]> {
+  const rentable = rentableUnits(units);
+  const unit = rentable.length === 1 ? rentable[0] : null;
+  if (!unit?.id || isPlaceholderUnitId(unit.id)) return [];
+  const whole = await tx.lease.findMany({ where: { propertyId, unitId: null }, select: { id: true, movesIn: true, movesOut: true }, orderBy: { id: "asc" } });
+  if (whole.length === 0) return [];
+  const onUnit: StayDates[] = await tx.lease.findMany({ where: { propertyId, unitId: unit.id }, select: { movesIn: true, movesOut: true } });
+  const moving: string[] = [];
+  for (const l of whole) {
+    if (onUnit.some((o) => staysOverlap(o, l))) continue;
+    onUnit.push(l);
+    moving.push(l.id);
+  }
+  if (moving.length > 0) await tx.lease.updateMany({ where: { id: { in: moving } }, data: { unitId: unit.id, unitLabel: unit.label?.trim() || null } });
+  return moving;
 }
 
 /**

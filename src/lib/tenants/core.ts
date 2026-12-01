@@ -240,7 +240,7 @@ export async function patchLease(db: Db, id: string, patch: LeasePatch): Promise
  * (docs/specs/tenants.md section 9). Same rules.
  */
 export async function patchLeaseIn(tx: Tx, id: string, patch: LeasePatch): Promise<void> {
-  const lease = await tx.lease.findUnique({ where: { id }, select: { propertyId: true, unitId: true, unitLabel: true, movesIn: true, movesOut: true } });
+  const lease = await tx.lease.findUnique({ where: { id }, select: { propertyId: true, movesIn: true, movesOut: true } });
   if (!lease) throw new Error("This lease is gone.");
   const data: Prisma.LeaseUpdateInput = {};
   if ("movesIn" in patch || "movesOut" in patch) {
@@ -254,11 +254,15 @@ export async function patchLeaseIn(tx: Tx, id: string, patch: LeasePatch): Promi
     const field = "movesIn" in patch ? "movesIn" : "movesOut";
     // Under the property's lock, so a units save can't delete the unit between this check and the update.
     await lockProperty(tx, lease.propertyId);
-    if (lease.unitId && leaseStatus(next, todayYmdEastern()) !== "past") {
+    // Its unit read again under the lock: a units save that just finished may have moved a whole-house lease onto
+    // the house's unit (properties/units-write.ts moveWholeHouseLeases), and the checks below go by the unit.
+    const home = await tx.lease.findUnique({ where: { id }, select: { unitId: true, unitLabel: true } });
+    if (!home) throw new Error("This lease is gone.");
+    if (home.unitId && leaseStatus(next, todayYmdEastern()) !== "past") {
       const property = await tx.property.findUnique({ where: { id: lease.propertyId }, select: { units: true } });
-      if (!rentableUnits(parseUnits(property?.units)).some((u) => u.id === lease.unitId)) fail({ [field]: unitRemoved(lease.unitLabel) });
+      if (!rentableUnits(parseUnits(property?.units)).some((u) => u.id === home.unitId)) fail({ [field]: unitRemoved(home.unitLabel) });
     }
-    await assertNoOverlap(tx, { propertyId: lease.propertyId, unitId: lease.unitId, excludeId: id }, next, lease.unitLabel, field);
+    await assertNoOverlap(tx, { propertyId: lease.propertyId, unitId: home.unitId, excludeId: id }, next, home.unitLabel, field);
     data.movesIn = ymdToDate(next.movesIn);
     data.movesOut = ymdToDate(next.movesOut);
   }

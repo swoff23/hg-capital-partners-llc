@@ -5,10 +5,12 @@ import type { NeedsYouItem } from "@/lib/home/needs-you";
 /**
  * Lease ends in Needs you (docs/specs/missing-info.md, D5). New York asks for
  * written notice before a landlord doesn't renew or raises the rent 5% or more
- * (Real Property Law § 226-c): 30 days for a stay under a year, 60 for one to
- * two years, 90 for longer. The row shows 30 days before that deadline, so
- * there's a month to decide, and reads Late once the deadline passes (spec
- * call 2), whatever the end date. Pure; lease-notice.test.ts covers it.
+ * (Real Property Law § 226-c), going by how long the tenant has lived there or
+ * how long the lease term is, whichever asks for more: 30 days when both are
+ * under a year, 60 when either is one to two years, 90 when either is two
+ * years or more. The row shows 30 days before that deadline, so there's a
+ * month to decide, and reads Late once the deadline passes (spec call 2),
+ * whatever the end date. Pure; lease-notice.test.ts covers it.
  */
 
 type Day = Date | string | null | undefined;
@@ -31,19 +33,28 @@ const addDays = (day: Ymd, n: number): Ymd => {
 };
 
 /**
- * The notice New York asks for, in days, from how long they'll have lived
- * there by the end: under a year 30, one to two years 60, longer 90. An
- * unknown move-in (an import of someone living there now) gets 90, the safe
- * side (spec call 3).
+ * Whole years from `from` through `endsOn`, the end day counted, so a Jan 1
+ * to Dec 31 stay or term is one year and an Apr 1 to Mar 31 one is too.
  */
-export function noticeDays(movesIn: Ymd | null, endsOn: Ymd): 30 | 60 | 90 {
+function yearsThrough(from: Ymd, endsOn: Ymd): number {
+  const [fy, fm, fd] = from.split("-").map(Number);
+  const [ty, tm, td] = dayAfter(endsOn).split("-").map(Number);
+  return ty - fy - (tm < fm || (tm === fm && td < fd) ? 1 : 0);
+}
+
+/**
+ * The notice New York asks for, in days: the longer of what the stay by the
+ * end (movesIn to endsOn) and the last term (termStartsOn to endsOn) each
+ * ask for. Under a year 30, one year 60, two years or more 90. An unknown
+ * move-in (an import of someone living there now) gets 90, the safe side
+ * (spec call 3).
+ */
+export function noticeDays(movesIn: Ymd | null, endsOn: Ymd, termStartsOn: Ymd | null = null): 30 | 60 | 90 {
   if (!movesIn) return 90;
-  const [ay, am, ad] = movesIn.split("-").map(Number);
-  const [by, bm, bd] = endsOn.split("-").map(Number);
-  const days = (Date.UTC(by, bm - 1, bd) - Date.UTC(ay, am - 1, ad)) / 86_400_000;
-  if (days < 365) return 30;
-  if (days < 730) return 60;
-  return 90;
+  const years = Math.max(yearsThrough(movesIn, endsOn), termStartsOn ? yearsThrough(termStartsOn, endsOn) : 0);
+  if (years >= 2) return 90;
+  if (years >= 1) return 60;
+  return 30;
 }
 
 export interface LeaseEnd {
@@ -70,7 +81,7 @@ export function leaseEnd(l: LeaseEndInput, today: Ymd): LeaseEnd | null {
   const last = terms[terms.length - 1];
   const endsOn = toYmd(last?.endsOn);
   if (!last || !endsOn) return null;
-  const noticeBy = addDays(endsOn, -noticeDays(toYmd(l.movesIn), endsOn));
+  const noticeBy = addDays(endsOn, -noticeDays(toYmd(l.movesIn), endsOn, toYmd(last.startsOn)));
   return { leaseId: l.id, termId: last.id, endsOn, noticeBy, showFrom: addDays(noticeBy, -DECIDE_DAYS), late: today > noticeBy };
 }
 

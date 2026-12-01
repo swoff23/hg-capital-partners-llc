@@ -148,6 +148,18 @@ export async function createPortalAccountIn(
 }
 
 /**
+ * Joining with an invite or the shared sign-up link signs the person straight
+ * in (invites.ts), so it counts as their first sign-in, as a password or a
+ * sign-in link does: the login's lastSignInAt and a SIGN_IN_OK row. Job
+ * emails wait for that first sign-in (job-emails.ts); without it an invited
+ * contractor got none until they happened to sign in again.
+ */
+export async function recordJoinSignInIn(tx: Prisma.TransactionClient, accountId: string, contactId: string, ipHash: string | null, by: "invite" | "link"): Promise<void> {
+  await tx.portalAccount.update({ where: { id: accountId }, data: { lastSignInAt: new Date() } });
+  await logSecurityEvent(tx, { kind: "SIGN_IN_OK", contactId, ipHash, data: { by } });
+}
+
+/**
  * The checks and writes of enablePortalAccount, inside the caller's
  * transaction: access comes back, and the password and the revoked sessions
  * stay as they are. An archived contractor's login stays off

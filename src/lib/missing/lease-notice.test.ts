@@ -12,12 +12,36 @@ const lease = (over: Partial<LeaseEndInput> = {}): LeaseEndInput => ({
   ...over,
 });
 
-test("New York's notice: 30 days under a year, 60 for one to two, 90 past two or unknown", () => {
+test("New York's notice by the stay: 30 days under a year, 60 for one to two, 90 for two or more or unknown", () => {
   assert.equal(noticeDays("2025-06-01", "2026-03-31"), 30);
-  assert.equal(noticeDays("2025-03-31", "2026-03-31"), 60, "a full year is one to two years");
-  assert.equal(noticeDays("2024-04-01", "2026-03-31"), 60);
+  assert.equal(noticeDays("2025-04-02", "2026-03-31"), 30, "a day short of a year");
+  assert.equal(noticeDays("2025-04-01", "2026-03-31"), 60, "Apr 1 to Mar 31 is a full year, end day counted");
+  assert.equal(noticeDays("2025-03-31", "2026-03-31"), 60);
+  assert.equal(noticeDays("2024-04-02", "2026-03-31"), 60);
+  assert.equal(noticeDays("2024-04-01", "2026-03-31"), 90, "two full years");
   assert.equal(noticeDays("2024-03-31", "2026-03-31"), 90);
   assert.equal(noticeDays(null, "2026-03-31"), 90);
+});
+
+test("the lease term counts too: a first-year tenant on a 12-month term gets 60, on a 24-month term 90", () => {
+  assert.equal(noticeDays("2026-01-01", "2026-12-31", "2026-01-01"), 60, "Jan 1 to Dec 31 is a one-year term");
+  assert.equal(noticeDays("2026-01-01", "2027-12-31", "2026-01-01"), 90);
+  assert.equal(noticeDays("2026-06-01", "2026-11-30", "2026-06-01"), 30, "a six-month first term");
+  assert.equal(noticeDays("2024-02-29", "2025-02-28", "2024-02-29"), 60, "a term from a leap day");
+  assert.equal(noticeDays("2023-01-01", "2026-06-30", "2026-01-01"), 90, "a long stay on a short renewal still gets 90");
+  // The term decides when it starts before they move in: signed Jan 1, moved in Jan 10.
+  assert.equal(noticeDays("2026-01-10", "2026-12-31", "2026-01-01"), 60, "a one-year term, though the stay is short of a year");
+  assert.equal(noticeDays("2026-01-10", "2026-12-31"), 30, "the stay alone");
+  assert.equal(noticeDays("2025-03-01", "2026-12-31", "2025-01-01"), 90, "a two-year term, though the stay is short of two");
+  const signedEarly = leaseEnd(lease({ movesIn: "2026-01-10", terms: [{ id: "t1", startsOn: "2026-01-01", endsOn: "2026-12-31" }] }), "2026-10-15")!;
+  assert.equal(signedEarly.noticeBy, "2026-11-01", "leaseEnd passes the last term's start");
+  const first = leaseEnd(
+    lease({ movesIn: "2026-01-01", terms: [{ id: "t1", startsOn: "2026-01-01", endsOn: "2026-12-31" }] }),
+    "2026-10-15",
+  )!;
+  assert.equal(first.noticeBy, "2026-11-01", "60 days before Dec 31");
+  assert.equal(first.showFrom, "2026-10-02");
+  assert.equal(leaseEnd(lease({ movesIn: "2026-01-01", terms: [{ id: "t1", startsOn: "2026-01-01", endsOn: "2026-12-31" }] }), "2026-11-15")!.late, true);
 });
 
 test("the deadline and the day the row shows", () => {

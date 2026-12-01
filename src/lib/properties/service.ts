@@ -310,9 +310,10 @@ const REMINDERS: ReminderDef[] = [
 
 /**
  * Idempotently keep one reminder Task per key date, due `leadDays` before it.
- * Keyed on `Task.autoKey` (`<propertyId>:<slug>`). Re-running only rewrites the
- * title + due date — never the status or assignee. A cleared date drops its
- * still-open reminder.
+ * Keyed on `Task.autoKey` (`<propertyId>:<slug>`). Re-running only rewrites an
+ * open reminder's title + due date, never its status or assignee; a closed one
+ * stays as it was, and a later date gets a new reminder (upsertAutoTask). A
+ * cleared date drops its still-open reminder.
  */
 export async function syncPropertyReminders(propertyId: string): Promise<void> {
   const p = await prisma.property.findUnique({
