@@ -53,9 +53,10 @@ const rowHoverClass =
 
 /**
  * The words' own fill gives way to the row's, so a hover draws one fill, not one inside another. The text cursor
- * still says a click edits them.
+ * still says a click edits them. Without a fill of their own they don't need the 8px they reach past the text for it
+ * either, and dropping it keeps their focus ring 6px clear of the box and the ⋯; the text stays where it was.
  */
-export const itemWordsClass = "pointer-fine:hover:bg-transparent";
+export const itemWordsClass = "mx-0 px-0 pointer-fine:hover:bg-transparent";
 
 /** One item: its box, its words and its ⋯ with Delete item. */
 export function ChecklistItemRow({ title, box, onDelete, children }: { title: string; box: ReactNode; onDelete: () => void; children: ReactNode }) {
