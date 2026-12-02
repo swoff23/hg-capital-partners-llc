@@ -165,9 +165,11 @@ export function viewWhere(status: TaskView): Prisma.TaskWhereInput {
 
 /**
  * Every word must match one of: the title, the property's or the deal's
- * address, or who it's assigned to (a teammate, a contractor or a legacy
- * name). The fields `/api/search` matches tasks on, so the same words find
- * the same tasks here and in the palette.
+ * address, who it's assigned to (a teammate, a contractor or a legacy
+ * name), or an item on its checklist. The fields `/api/search` matches tasks
+ * on, so the same words find the same tasks here and in the palette. A word
+ * found only on the checklist names the item in the palette's row
+ * (lib/search-keys.ts taskFoundLine).
  */
 export function searchWhere(q: string): Prisma.TaskWhereInput {
   const terms = searchTerms(q);
@@ -179,6 +181,7 @@ export function searchWhere(q: string): Prisma.TaskWhereInput {
     { assignee: { name: t } },
     { assigneeContact: { fullName: t } },
     { assigneeName: t },
+    { checklist: { some: { title: t } } },
   ]);
 }
 

@@ -364,3 +364,26 @@ export function contactFoundLine(c: KeyedContact, q: string, terms: string[][]):
   if (email) lines.push(line({ label: "Email", value: email, code: false, texts: [email], textMin: 1 }));
   return foundLine(lines, q, terms, [c.fullName, c.company, c.trade].filter(Boolean).join(" ").toLowerCase());
 }
+
+/** What the task search reads (lib/tasks/list-query.ts searchWhere): the checklist's items, in the page's order. */
+export type KeyedTask = {
+  title: string;
+  property: { address: string } | null;
+  deal: { address: string } | null;
+  assignee: { name: string | null } | null;
+  assigneeContact: { fullName: string } | null;
+  assigneeName: string | null;
+  checklist: { title: string }[];
+};
+
+/**
+ * The checklist item a found task matched on: "Checklist · Replace smoke
+ * detectors". The title, the addresses and the assignee are what the rest of
+ * its where reads, so a word in any of them never counts as hidden. Any
+ * length counts, as the where's substring match does.
+ */
+export function taskFoundLine(t: KeyedTask, q: string, terms: string[][]): FoundLine | null {
+  const lines = t.checklist.map((item) => line({ label: "Checklist", value: item.title.trim(), code: false, texts: [item.title], textMin: 1 }));
+  const shown = [t.title, t.property?.address, t.deal?.address, t.assignee?.name, t.assigneeContact?.fullName, t.assigneeName];
+  return foundLine(lines, q, terms, shown.filter(Boolean).join("\n").toLowerCase());
+}

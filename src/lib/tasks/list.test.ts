@@ -460,6 +460,8 @@ function matches(row: Row, cond: Record<string, unknown>): boolean {
     if ("notIn" in f) return value !== null && value !== undefined && !(f.notIn as unknown[]).includes(value);
     if ("contains" in f) return typeof value === "string" && value.toLowerCase().includes(String(f.contains).toLowerCase());
     if ("not" in f) return f.not === Prisma.DbNull ? value !== null && value !== undefined : value !== f.not;
+    // A to-many relation: one of its rows has to match.
+    if ("some" in f) return Array.isArray(value) && value.some((r) => matches(r as Row, f.some as Row));
     return value != null && typeof value === "object" && matches(value as Row, f);
   });
 }
@@ -478,6 +480,7 @@ function dbTask(over: Row & { id: string; title: string }): Row {
     assigneeContactId: null,
     createdByUserId: null,
     repeatRule: null,
+    checklist: [],
     ...over,
   };
 }
@@ -485,7 +488,15 @@ const TAMARACK = { address: "56 Tamarack St, Buffalo, NY 14209" };
 const CONGRESS = { address: "118 Congress St. Buffalo, NY 14213" };
 const TASKS: Row[] = [
   dbTask({ id: "roof", title: "Fix the roof", propertyId: "p-tam", property: TAMARACK, assigneeContactId: "c-zack", assigneeContact: { fullName: "Zack Reading" } }),
-  dbTask({ id: "gutters", title: "Clean gutters", propertyId: "p-con", property: CONGRESS, assigneeUserId: "u-pieter", assignee: { name: "Pieter" } }),
+  dbTask({
+    id: "gutters",
+    title: "Clean gutters",
+    propertyId: "p-con",
+    property: CONGRESS,
+    assigneeUserId: "u-pieter",
+    assignee: { name: "Pieter" },
+    checklist: [{ title: "Clear the downspout screens" }],
+  }),
   dbTask({ id: "taxes", title: "Check if any taxes are due", repeatRule: { freq: "monthly", interval: 1, dayOfMonth: 5 }, assigneeUserId: "u-connor", assignee: { name: "Connor" } }),
   dbTask({ id: "legacy-zack", title: "Old plumbing quote", propertyId: "p-con", property: CONGRESS, assigneeName: "Zack Reading" }),
   dbTask({ id: "legacy-bob", title: "Old paint quote", assigneeName: "Bob Smith, Jr." }),
@@ -615,8 +626,10 @@ test("/tasks leaves out Template rows and finished work in the Open view", () =>
   assert.equal(found({ status: "all" }).length, 7);
 });
 
-test("/tasks search matches the title, the property, the deal and the assignee", () => {
+test("/tasks search matches the title, the property, the deal, the assignee and the checklist", () => {
   assert.deepEqual(found({ q: "roof" }), ["roof"], "the title");
+  assert.deepEqual(found({ q: "downspout" }), ["gutters"], "a checklist item");
+  assert.deepEqual(found({ q: "congress screens" }), ["gutters"], "a checklist word beside an address word");
   assert.deepEqual(found({ q: "tamarack" }), ["roof"], "the property's address");
   assert.deepEqual(found({ q: "prospect avenue" }), ["deal-task"], "a deal's address, Avenue or Ave");
   assert.deepEqual(found({ q: "pieter" }), ["gutters"], "a teammate");
@@ -634,7 +647,7 @@ test("/tasks search runs on the words the palette's does: abbreviations and acce
 test("the palette's task search finds what the Tasks page does, and never a Template row", () => {
   const palette = (q: string) => TASKS.filter((t) => matches(t, paletteTaskWhere(q) as Row)).map((t) => t.id);
   // Same words, same fields, same rows as /tasks in the All view.
-  for (const q of ["roof", "tamarack", "prospect avenue", "pieter", "zack", "congress gutters", "zzzz"]) {
+  for (const q of ["roof", "tamarack", "prospect avenue", "pieter", "zack", "congress gutters", "downspout", "zzzz"]) {
     assert.deepEqual(palette(q), found({ status: "all", q }), q);
   }
   // A playbook is not work: its title finds nothing, here or on the page.

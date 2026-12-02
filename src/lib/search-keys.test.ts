@@ -13,10 +13,12 @@ import {
   phoneSpellings,
   propertyFoundLine,
   propertyLines,
+  taskFoundLine,
   typeMatches,
   typeSpellings,
   wholeNumberKeys,
   type KeyedProperty,
+  type KeyedTask,
 } from "@/lib/search-keys";
 
 const building = (units: unknown, extra: Partial<KeyedProperty> = {}): KeyedProperty => ({
@@ -174,4 +176,25 @@ test("the SQL reads the same paths and folds the same way as the JS", () => {
   assert.match(source, /'\[\^a-z0-9\]', '', 'g'/);
   assert.match(source, /'\(\^\|\[\^a-z\]\)' \|\| k\.text/);
   assert.doesNotMatch(source, /lockboxCode|lockboxLocation|Autopay|Lofl/, "search never reads a lockbox, autopay or LOFL field");
+});
+
+test("a task found by its checklist names the item that holds the most of the words left over", () => {
+  const t: KeyedTask = {
+    title: "Unit turnover",
+    property: { address: "767 Prospect Ave, Buffalo, NY 14213" },
+    deal: null,
+    assignee: { name: "Pieter" },
+    assigneeContact: null,
+    assigneeName: null,
+    checklist: [{ title: "Paint the bedroom" }, { title: "Replace smoke detectors" }, { title: " Test smoke and CO alarms " }],
+  };
+  const at = (q: string) => taskFoundLine(t, q, searchTerms(q))?.matched ?? null;
+  assert.deepEqual(at("smoke"), { unit: null, label: "Checklist", value: "Replace smoke detectors", code: false, more: 0 }, "the first on a tie");
+  assert.equal(at("smoke alarms")?.value, "Test smoke and CO alarms", "trimmed, and the one with both words");
+  assert.equal(at("co")?.value, "Test smoke and CO alarms", "two letters count, as the where's match does");
+  assert.equal(at("turn"), null, "in the title");
+  assert.equal(at("prospect paint")?.value, "Paint the bedroom", "the address word needs no item");
+  assert.equal(at("pieter"), null, "the assignee");
+  assert.equal(at("turnover prospect"), null, "every word in what the row shows");
+  assert.equal(taskFoundLine({ ...t, checklist: [] }, "smoke", searchTerms("smoke")), null, "no items");
 });

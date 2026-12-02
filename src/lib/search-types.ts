@@ -70,6 +70,8 @@ export type TaskSearchRow = {
   /** Short address of the property, or of the deal when there's no property. */
   place: string | null;
   assignee: { name: string; contractor: boolean } | null;
+  /** Set when a typed word matched only a checklist item; the row names the item where the place sits. */
+  matched?: MatchedField;
 };
 
 export type DealSearchRow = {

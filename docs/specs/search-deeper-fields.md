@@ -126,3 +126,14 @@ About half a day of work.
 - **Email matches any substring**, as a tenant's does; with a 3-letter floor "luis@ortiz.co" couldn't be found by typing it, since "." splits words.
 - **The matched row keeps its address whole and lets the unit name truncate first**, so it reads like the approved mock at 1280, 768, 375 and 320; with the default "title first" rule the address read "767 Pros…".
 - **An independent review (Nov 20) found six bugs in the build, all fixed with tests:** typing "constructor" failed every search (an Object.prototype lookup); a number typed with a space could name another unit's line ("GM9S960603BN AA"); a hidden-field hit hid "Add as a deal" for a new address ("58 Water St"); a contractor phone typed with +1 showed no "Phone" line; picking the same hit twice landed nowhere (`?find=` is now dropped with a null history state, so Next syncs it); a very long matched value clipped without an ellipsis.
+
+## 11. Checklist items (Dec 2)
+
+Connor asked for search to read task checklists too (Dec 2), so a task turns up from a word on one of its items.
+
+- **One rule for ⌘K and /tasks.** `searchWhere` (`lib/tasks/list-query.ts`) adds the checklist's item titles beside the title, addresses and assignee, so the same words find the same tasks in both places, as before.
+- **The row names the item** when a typed word is only on the checklist: "Checklist · Replace smoke detectors" takes the address's place, decision 2's look. On a phone, line 2 reads "Open · Checklist · Replace smoke detectors" so the status keeps its spot. A word also in the title, address or assignee names nothing.
+- **Title and item share the line evenly** (`splitLine`, a two-track grid) instead of a property's "address keeps half": a task title is often the long one ("Cabinet install for the rear kitchen and the pantry…" beside "Uppers") and the item sometimes is ("Fix porch light" beside "Check the wall switch"). Each stays whole while both fit; past that the longer one truncates first, down to half.
+- **Ranking is unchanged.** Open work still comes first, then title matches before a checklist-only hit, so a common word on old checklists doesn't push current work down.
+- **No landing.** The row opens the task; its checklist is always open on the page.
+- **Reuse:** `searchWhere`, `foundLine` and `MatchedField` (`lib/search-keys.ts`), the palette's `Matched`. **New:** `taskFoundLine`, and the task search bringing along up to 25 matching items per task to pick from.

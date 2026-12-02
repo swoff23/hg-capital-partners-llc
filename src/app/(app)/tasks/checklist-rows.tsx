@@ -43,10 +43,24 @@ export function InertBox() {
   );
 }
 
+/**
+ * A row's hover, as a page table's row has it (components/ui.tsx `bleed`, `rowFill`): one --radius-md fill under the
+ * box, the words and the ⋯, reaching 12px past them on both sides while they stay on the column's edge. It holds while
+ * the row's menu is open and drops while its words are being typed in. A mouse only; touch has no hover.
+ */
+const rowHoverClass =
+  "-mx-3 rounded-md px-3 transition-colors pointer-fine:not-has-[input:focus,textarea:focus]:hover:bg-muted pointer-fine:has-[[aria-expanded=true]]:bg-muted";
+
+/**
+ * The words' own fill gives way to the row's, so a hover draws one fill, not one inside another. The text cursor
+ * still says a click edits them.
+ */
+export const itemWordsClass = "pointer-fine:hover:bg-transparent";
+
 /** One item: its box, its words and its ⋯ with Delete item. */
 export function ChecklistItemRow({ title, box, onDelete, children }: { title: string; box: ReactNode; onDelete: () => void; children: ReactNode }) {
   return (
-    <li className="group/item flex min-h-9 items-center gap-2.5 pointer-coarse:min-h-11">
+    <li className={cn("group/item flex min-h-9 items-center gap-2.5 pointer-coarse:min-h-11", rowHoverClass)}>
       {box}
       <div className="flex min-w-0 flex-1 items-center">{children}</div>
       <MenuTrigger>
@@ -54,7 +68,8 @@ export function ChecklistItemRow({ title, box, onDelete, children }: { title: st
           aria-label={`${title} actions`}
           className={cn(
             buttonClass({ variant: "ghost", size: "sm", icon: true }),
-            "-mr-2 shrink-0 text-muted-foreground data-pressed:bg-muted",
+            // On the row's --muted fill, its own hover and press take --accent, as hover inside a raised layer does.
+            "-mr-2 shrink-0 text-muted-foreground not-disabled:hover:bg-accent data-pressed:bg-accent",
             // With a mouse the menu shows on the row; touch has no hover, so it stays.
             "pointer-fine:opacity-0 pointer-fine:focus-visible:opacity-100 pointer-fine:group-hover/item:opacity-100 pointer-fine:data-pressed:opacity-100",
           )}

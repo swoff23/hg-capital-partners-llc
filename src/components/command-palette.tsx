@@ -701,6 +701,14 @@ type RowParts = {
    * (search-deeper-fields.md 4), so the address stays whole beside it.
    */
   keepTitle?: boolean;
+  /**
+   * One line: the title and the meta each keep their whole width while both
+   * fit; past that the longer one gives way first, down to half. Set when a
+   * task's meta is the checklist item it matched on, since either one can be
+   * the long one ("Fix porch light" beside "Check the wall switch", or a long
+   * title beside "Uppers").
+   */
+  splitLine?: boolean;
   /** One line: the 100px status column. */
   status?: ReactNode;
   /** One line: the 80px edge column, right-aligned. */
@@ -772,7 +780,13 @@ export function SearchRow({
       </span>
 
       {/* From 480px: one line, the status and edge columns fixed so they line up row to row. */}
-      <span className="hidden min-w-0 flex-1 items-baseline gap-2 @min-[30rem]:flex">
+      {/* splitLine is a grid: two max-content tracks share what's left evenly, so the shorter one stays whole. */}
+      <span
+        className={cn(
+          "hidden min-w-0 flex-1 items-baseline gap-2",
+          parts.splitLine ? "grid-cols-[minmax(0,max-content)_minmax(0,max-content)] @min-[30rem]:grid" : "@min-[30rem]:flex",
+        )}
+      >
         <span className={cn(titleClass, parts.keepTitle ? "max-w-1/2 shrink-0" : "min-w-0 shrink-[4]")}>{parts.title}</span>
         {parts.meta && <span className="min-w-0 truncate text-meta text-muted-foreground">{parts.meta}</span>}
       </span>
@@ -884,7 +898,9 @@ function rowParts(row: SearchRowData, q: string, today: Ymd): RowParts {
         leading: <StatusMark status={row.status} />,
         title: <Marked text={row.title} q={q} />,
         struck: row.status === "CANCELED",
-        meta: row.place ?? undefined,
+        // A hit on a checklist item names it in place of the address, on both layouts, as a property's hidden field does.
+        meta: row.matched ? <Matched m={row.matched} /> : (row.place ?? undefined),
+        splitLine: row.matched !== undefined,
         status: <span className={STATUS_TONE[row.status]}>{STATUS_LABEL[row.status]}</span>,
         // The avatar has a slot of its own and the date is right-aligned after it, so each holds one x down the list.
         edge: (
@@ -893,7 +909,14 @@ function rowParts(row: SearchRowData, q: string, today: Ymd): RowParts {
             <span className={cn("min-w-0 flex-1 whitespace-nowrap text-right", dayTone)}>{day}</span>
           </>
         ),
-        sub: (
+        sub: row.matched ? (
+          // Matched is a flex line, so the status word and its separator join it as flex items that never shrink.
+          <span className="flex min-w-0 items-baseline">
+            <span className={cn("shrink-0", STATUS_TONE[row.status])}>{STATUS_LABEL[row.status]}</span>
+            <span className="shrink-0 whitespace-pre"> · </span>
+            <Matched m={row.matched} />
+          </span>
+        ) : (
           <>
             <span className={STATUS_TONE[row.status]}>{STATUS_LABEL[row.status]}</span>
             {row.place && ` · ${row.place}`}
@@ -901,7 +924,7 @@ function rowParts(row: SearchRowData, q: string, today: Ymd): RowParts {
         ),
         topRight: when ?? undefined,
         bottomRight: who ?? undefined,
-        text: [row.title, STATUS_LABEL[row.status], row.place].filter(Boolean).join(", "),
+        text: [row.title, STATUS_LABEL[row.status], row.matched ? matchedText(row.matched) : row.place].filter(Boolean).join(", "),
       };
     }
     case "deal": {

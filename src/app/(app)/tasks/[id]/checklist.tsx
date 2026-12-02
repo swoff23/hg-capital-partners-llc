@@ -8,7 +8,7 @@ import { Section } from "@/components/ui";
 import { useRun } from "@/components/use-run";
 import { callAction } from "@/lib/action-result";
 import { cn } from "@/lib/utils";
-import { AddChecklistItem, ChecklistItemRow, checkBoxClass } from "../checklist-rows";
+import { AddChecklistItem, ChecklistItemRow, checkBoxClass, itemWordsClass } from "../checklist-rows";
 import { addChecklistItem, addChecklistItems, setChecklistItem } from "./actions";
 import { removeChecklistItem, renameChecklistItem, restoreChecklistItem } from "./checklist-actions";
 
@@ -143,7 +143,7 @@ function ChecklistItem({ row: r, onTick, onRemoved }: { row: ChecklistRow; onTic
         message={() => "Item renamed"}
         // Removing the item replaces this toast, so an Undo for a row that is gone never shows.
         toastKey={toastKeyFor(r.id)}
-        className={cn(r.done && "text-muted-foreground line-through")}
+        className={cn(itemWordsClass, r.done && "text-muted-foreground line-through")}
         onSave={(next) => renameChecklistItem(r.id, next)}
       />
     </ChecklistItemRow>

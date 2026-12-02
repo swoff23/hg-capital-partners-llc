@@ -54,9 +54,12 @@ function table(rows: Row[], log: string[], name: string) {
   const sorted = (list: Row[], orderBy?: { updatedAt?: "desc" }) =>
     orderBy?.updatedAt === "desc" ? [...list].sort((a, b) => +(b.updatedAt as Date) - +(a.updatedAt as Date)) : list;
   return {
-    async findMany(args: { where?: Row; orderBy?: { updatedAt?: "desc" }; take?: number }) {
+    async findMany(args: { where?: Row; orderBy?: { updatedAt?: "desc" }; take?: number; select?: { checklist?: { where: Row } } }) {
       log.push(`${name}.findMany`);
-      return sorted(rows.filter((r) => matches(r, args.where ?? {})), args.orderBy).slice(0, args.take);
+      const found = sorted(rows.filter((r) => matches(r, args.where ?? {})), args.orderBy).slice(0, args.take);
+      // A task brings along only the checklist items its select's where keeps, as Prisma does.
+      const items = args.select?.checklist?.where;
+      return items ? found.map((r) => ({ ...r, checklist: (r.checklist as Row[]).filter((i) => matches(i, items)) })) : found;
     },
     async count(args: { where?: Row }) {
       log.push(`${name}.count`);
@@ -115,6 +118,7 @@ const task = (id: string, title: string, status: TaskStatus, extra: Row = {}): R
   deal: null,
   assignee: null,
   assigneeContact: null,
+  checklist: [],
   ...extra,
 });
 
@@ -343,6 +347,37 @@ test("rows carry what to choose by", async () => {
   const late = tasks.find((t) => t.id === "t2")!;
   assert.equal(late.overdue, true);
   assert.deepEqual(late.assignee, { name: "Luis Ortiz", contractor: true });
+});
+
+test("a task's checklist finds it, and the row names the item when nothing it shows holds the word", async () => {
+  const { db } = fakeDb({
+    tasks: [
+      task("turnover", "Unit turnover", "OPEN", {
+        updatedAt: day(5),
+        checklist: [{ title: "Paint the bedroom" }, { title: "Replace smoke detectors" }, { title: "Test smoke and CO alarms" }],
+      }),
+      task("smoke", "Replace smoke detectors", "OPEN", { updatedAt: day(1) }),
+      task("other", "Fix porch light", "OPEN", { checklist: [{ title: "Buy bulbs" }] }),
+    ],
+  });
+  const rows = async (q: string, type?: SearchType) => group((await search(db, q, { type })).groups, "task")?.rows as TaskSearchRow[] | undefined;
+
+  const smoke = (await rows("smoke"))!;
+  // The title hit ranks first; the checklist hit follows and says which item it was.
+  assert.deepEqual(smoke.map((r) => r.id), ["smoke", "turnover"]);
+  assert.equal(smoke[0].matched, undefined, "the title shows the word");
+  assert.deepEqual(smoke[1].matched, { unit: null, label: "Checklist", value: "Replace smoke detectors", code: false, more: 0 });
+  assert.equal(smoke[1].href, "/tasks/turnover");
+
+  // The item holding the most words wins; words in the address don't need one.
+  assert.equal((await rows("smoke alarms"))![0].matched?.value, "Test smoke and CO alarms");
+  assert.equal((await rows("prospect bedroom"))![0].matched?.value, "Paint the bedroom");
+  // Every word in what the row shows: no item named.
+  assert.equal((await rows("unit turnover"))![0].matched, undefined);
+  // Narrowed to tasks, and counted from another type, the same.
+  assert.deepEqual((await rows("bulbs", "task"))?.map((r) => r.id), ["other"]);
+  const elsewhere = await search(db, "bulbs", { type: "deal" });
+  assert.deepEqual(elsewhere.groups.map((g) => [g.type, g.total, g.rows.length]), [["task", 1, 0]]);
 });
 
 test("a property row carries its front photo once one is set", async () => {

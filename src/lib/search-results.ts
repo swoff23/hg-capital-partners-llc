@@ -7,7 +7,7 @@ import { shortAddress } from "@/lib/normalize";
 import { propertyUnitCount } from "@/lib/property-types";
 import { liveRecord } from "@/lib/record-scope";
 import { propertyFindHref } from "@/lib/find-target";
-import { everyTermMatches, rankRows, searchTerms, type Rankable } from "@/lib/search";
+import { containsText, everyTermMatches, rankRows, searchTerms, type Rankable } from "@/lib/search";
 import {
   contactFoundLine,
   contactSearchWhere,
@@ -15,6 +15,7 @@ import {
   keyProbes,
   propertyFoundLine,
   propertyWordsWhere,
+  taskFoundLine,
   tenantPhoneWhere,
   type FoundLine,
   type KeyHits,
@@ -147,7 +148,8 @@ export function propertyRow(p: PropertyRecord, found: FoundLine | null = null): 
   };
 }
 
-export function taskRow(t: TaskRecord, today: Ymd): TaskSearchRow {
+/** A task row; `found`, a hit on a checklist item, names it. */
+export function taskRow(t: TaskRecord, today: Ymd, found: FoundLine | null = null): TaskSearchRow {
   const due = toYmd(t.dueDate);
   const assigneeName = t.assignee ? (t.assignee.name ?? t.assignee.email) : (t.assigneeContact?.fullName ?? t.assigneeName);
   return {
@@ -160,6 +162,7 @@ export function taskRow(t: TaskRecord, today: Ymd): TaskSearchRow {
     overdue: isOverdue({ status: t.status, due }, today),
     place: shortAddress(t.property?.address ?? t.deal?.address) || null,
     assignee: assigneeName ? { name: assigneeName, contractor: t.assignee === null && t.assigneeContact !== null } : null,
+    ...(found ? { matched: found.matched } : {}),
   };
 }
 
@@ -320,18 +323,36 @@ async function findProperties(db: SearchDb, q: string, terms: string[][], limit:
   return { rows, total };
 }
 
-async function findTasks(db: SearchDb, q: string, limit: number): Promise<Found> {
+/** Most checklist items a found task brings along to pick its matched line from. */
+const CHECKLIST_PICK = 25;
+
+/** A candidate task's checklist items that hold a typed word, in the page's order: what taskFoundLine picks from. */
+const matchingChecklist = (terms: string[][]) =>
+  ({
+    where: { OR: terms.flatMap((spellings) => spellings.map((s) => ({ title: containsText(s) }))) },
+    orderBy: [{ position: "asc" }, { createdAt: "asc" }],
+    take: CHECKLIST_PICK,
+    select: { title: true },
+  }) satisfies Prisma.Task$checklistArgs;
+
+async function findTasks(db: SearchDb, q: string, terms: string[][], limit: number): Promise<Found> {
   // Template rows are playbooks, not work, and a draft isn't a task until a partner adds it: paletteTaskWhere leaves
   // both out of the pool and the count alike.
   const where = paletteTaskWhere(q);
+  const select = { ...TASK_SELECT, checklist: matchingChecklist(terms) } satisfies Prisma.TaskSelect;
   const [active, closed, total] = await Promise.all([
-    db.task.findMany({ where: { AND: [where, activeTask] }, orderBy: newest, take: TASK_ACTIVE_POOL, select: TASK_SELECT }),
-    db.task.findMany({ where: { AND: [where, closedTask] }, orderBy: newest, take: TASK_CLOSED_POOL, select: TASK_SELECT }),
+    db.task.findMany({ where: { AND: [where, activeTask] }, orderBy: newest, take: TASK_ACTIVE_POOL, select }),
+    db.task.findMany({ where: { AND: [where, closedTask] }, orderBy: newest, take: TASK_CLOSED_POOL, select }),
     db.task.count({ where }),
   ]);
   const today = todayYmdEastern();
   const rows = ranked(
-    [...active, ...closed].map((t) => ({ row: taskRow(t, today), title: t.title, live: taskLive(t.status), updatedAt: t.updatedAt })),
+    [...active, ...closed].map((t) => ({
+      row: taskRow(t, today, taskFoundLine(t, q, terms)),
+      title: t.title,
+      live: taskLive(t.status),
+      updatedAt: t.updatedAt,
+    })),
     q,
     limit,
   );
@@ -460,7 +481,7 @@ export async function runSearch(db: SearchDb, params: SearchParams): Promise<Sea
   const foldInto = new Set(only === undefined ? (property?.rows.map((r) => r.id) ?? []) : []);
   const [tenant, task, deal, contractor] = await Promise.all([
     wants("tenant") ? findTenants(db, q, terms, limit) : null,
-    wants("task") ? findTasks(db, q, limit) : null,
+    wants("task") ? findTasks(db, q, terms, limit) : null,
     wants("deal") ? findDeals(db, q, terms, limit, foldInto) : null,
     wants("contractor") ? findContractors(db, q, terms, limit) : null,
   ]);
