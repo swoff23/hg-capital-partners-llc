@@ -5,10 +5,14 @@ import { SpotArt } from "@/components/spot-art";
 import { EmptyState, LinkButton, PageHeader, RowCell, Table, Th, chromeIconClass, pendingRowFill, rowFill } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { fmtDay, todayYmdEastern } from "@/lib/dates";
+import { getEnv } from "@/lib/env";
+import { invoiceAddress, invoiceEmailMessage } from "@/lib/invoices/address";
 import { readInvoiceView } from "@/lib/invoices/fields";
 import { listInvoices, type InvoiceRow } from "@/lib/invoices/queries";
+import { firstName } from "@/lib/names";
 import { cn } from "@/lib/utils";
 import { Flags } from "../flags";
+import { InvoiceEmail } from "../invoice-email";
 import { EMPTY_LINE, droppedLines, jobSummary } from "../lines";
 import { ViewSwitch } from "../view-switch";
 import type { Metadata } from "next";
@@ -20,10 +24,12 @@ export const metadata: Metadata = { title: "Invoices" };
  * (To review | To pay | Paid) kept in the URL, and one table, built like Draws. The whole row opens the invoice.
  * From sm each row is contractor (its flags under the name), invoice number, jobs, date and total; below sm it
  * is two lines, the contractor over the flags and the number and job, with the total over its date. To review
- * and To pay run oldest first so nothing sits, Paid newest first.
+ * and To pay run oldest first so nothing sits, Paid newest first. Invoice email, beside New invoice, holds the
+ * forwarding address and a message for contractors (drawing 19, option B).
  */
 export default async function InvoicesPage({ searchParams }: PageProps<"/invoices">) {
-  await requireUser();
+  const user = await requireUser();
+  const address = invoiceAddress(getEnv().email?.from);
   const view = readInvoiceView((await searchParams).view);
   const { rows, counts, droppedToday } = await listInvoices(view);
   const today = todayYmdEastern();
@@ -34,10 +40,16 @@ export default async function InvoicesPage({ searchParams }: PageProps<"/invoice
       <PageHeader
         title="Invoices"
         actions={
-          <LinkButton href="/invoices/new" variant="primary">
-            <Plus aria-hidden="true" className={chromeIconClass} />
-            New invoice
-          </LinkButton>
+          <div className="flex items-center gap-2">
+            <InvoiceEmail address={address} message={invoiceEmailMessage(address, firstName(user.name))} />
+            <LinkButton href="/invoices/new" variant="primary">
+              <Plus aria-hidden="true" className={chromeIconClass} />
+              {/* "New" on a phone, so Invoice email and this fit beside the title at 320. */}
+              <span>
+                New<span className="max-sm:sr-only"> invoice</span>
+              </span>
+            </LinkButton>
+          </div>
         }
       />
       <div className="mb-4">
