@@ -1,10 +1,10 @@
 import { Block, LoadingScreen, rowWidth } from "@/components/skeleton";
 import { Button, PageHeader, Table, Th, chromeIconClass } from "@/components/ui";
-import { Plus } from "lucide-react";
+import { Mail, Plus } from "lucide-react";
 
 /**
- * Invoices while it loads (docs/specs/performance.md 4.3): the title, New invoice and the column headers draw at
- * once, with the page's own hiding classes; the switch and 5 rows are --muted blocks.
+ * Invoices while it loads (docs/specs/performance.md 4.3): the title, Invoice email, New invoice and the column
+ * headers draw at once, with the page's own hiding classes; the switch and 5 rows are --muted blocks.
  */
 export default function InvoicesLoading() {
   return (
@@ -12,10 +12,19 @@ export default function InvoicesLoading() {
       <PageHeader
         title="Invoices"
         actions={
-          <Button disabled>
-            <Plus aria-hidden="true" className={chromeIconClass} />
-            New invoice
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button variant="secondary" disabled className="max-sm:w-9 max-sm:px-0 pointer-coarse:max-sm:w-11">
+              <Mail aria-hidden="true" className={chromeIconClass} />
+              <span className="max-sm:sr-only">Invoice email</span>
+            </Button>
+            <Button disabled>
+              <Plus aria-hidden="true" className={chromeIconClass} />
+              {/* "New" on a phone, so Invoice email and this fit beside the title at 320. */}
+              <span>
+                New<span className="max-sm:sr-only"> invoice</span>
+              </span>
+            </Button>
+          </div>
         }
       />
       <div className="mb-4 h-8 w-64 max-w-full bg-muted pointer-coarse:h-11" aria-hidden="true" />

@@ -1,19 +1,12 @@
 "use client";
 import { Copy } from "lucide-react";
-import { useToast } from "@/components/toast";
 import { Button } from "@/components/ui";
+import { useCopy } from "@/components/use-copy";
 
 /** Writes the address to the clipboard and says so; says what to do when the browser refuses. */
 function useCopyAddress(address: string) {
-  const { toast } = useToast();
-  return async () => {
-    try {
-      await navigator.clipboard.writeText(address);
-      toast({ message: "Address copied" });
-    } catch {
-      toast({ message: "Couldn't copy. Select it." });
-    }
-  };
+  const copy = useCopy();
+  return () => copy(address, "Address copied");
 }
 
 /**
