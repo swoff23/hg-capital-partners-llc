@@ -46,7 +46,7 @@ export const GO_TO: readonly Command[] = [
   { id: "go-fin-settings", kind: "go", label: "Settings", href: "/financials/settings", icon: "financials", parent: "Financials" },
   { id: "go-tasks", kind: "go", label: "Tasks", href: "/tasks", icon: "tasks" },
   { id: "go-contractors", kind: "go", label: "Contractors", href: "/contractors", icon: "contractors" },
-  { id: "go-playbooks", kind: "go", label: "Playbooks", href: "/templates", icon: "playbooks" },
+  { id: "go-playbooks", kind: "go", label: "Templates", href: "/templates", icon: "playbooks" },
   { id: "go-settings", kind: "go", label: "Settings", href: "/settings", icon: "settings" },
   { id: "go-move-in", kind: "go", label: "Move-in form", href: "/settings/move-in-form", icon: "settings", parent: "Settings" },
   { id: "go-storage", kind: "go", label: "Storage", href: "/settings/storage", icon: "settings", parent: "Settings" },
@@ -77,7 +77,7 @@ export function createCommands(context: PageContext, place?: string): Command[] 
     const here = place ?? "This property";
     return [
       { ...newTask, href: `/tasks/new?propertyId=${id}`, place: here },
-      { id: "create-playbook", kind: "create", label: "Apply playbook", href: `/templates?property=${id}`, icon: "create", place: here },
+      { id: "create-playbook", kind: "create", label: "Apply template", href: `/templates?property=${id}`, icon: "create", place: here },
       newDeal,
       newProperty,
       newContractor,

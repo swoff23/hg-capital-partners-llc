@@ -32,11 +32,13 @@ export async function NewTaskScreen({
   const fill = missingKeys.length > 0 ? taskFillOf((await loadMissingInfo(today)).gaps, missingKeys) : null;
   const propertyId = one(sp.propertyId) ?? fill?.propertyId ?? undefined;
 
-  const [{ users, contractors, recent }, properties, deal] = await Promise.all([
+  const [{ users, contractors, recent }, properties, deal, templates] = await Promise.all([
     assigneeOptions([], user.id),
     // The property a New task was opened from stays on offer, archived or not.
     propertyOptions([propertyId]),
     dealId ? prisma.deal.findUnique({ where: { id: dealId }, select: { id: true, address: true } }) : null,
+    // The header's Template menu (docs/specs/new-task-template.md), as the Templates page lists them.
+    prisma.taskTemplate.findMany({ where: { archivedAt: null }, orderBy: { name: "asc" }, select: { id: true, name: true } }),
   ]);
 
   // A deal wins over a property when both are asked for: the task is about the deal.
@@ -54,6 +56,7 @@ export async function NewTaskScreen({
       contractors={contractors}
       recent={recent}
       properties={properties}
+      templates={templates}
       context={context}
       meId={user.id}
       today={today}

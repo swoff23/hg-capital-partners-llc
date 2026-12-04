@@ -50,6 +50,8 @@ export type FormSheetProps = {
    * draw sheet: "put delete in bottom left"). On phones it sits beside the primary.
    */
   footerStart?: ReactNode;
+  /** A control in the header beside the X (Sheet's `headerAction`): New task's Template menu. */
+  headerAction?: ReactNode;
   /**
    * The form's values. The sheet compares them with what it opened with, and
    * once they differ, Cancel, X and Esc ask before throwing them away, a
@@ -140,6 +142,7 @@ export function FormSheet({
   disabledReason,
   createMore,
   footerStart,
+  headerAction,
   values,
   dirty: dirtyProp,
   discardTitle = "Discard changes?",
@@ -238,6 +241,7 @@ export function FormSheet({
         isDismissable={!pending}
         dirty={dirty || pending}
         onDirtyClose={discard === "ask" ? requestClose : undefined}
+        headerAction={headerAction}
         size={size}
         fullHeight={fullHeight}
         surface={surface}

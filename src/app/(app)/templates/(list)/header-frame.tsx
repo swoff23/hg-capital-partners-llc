@@ -20,7 +20,7 @@ export function PlaybooksHeaderFrame() {
           </span>
         </div>
       )}
-      <PageHeader title="Playbooks" subtitle={fromProperty ? <Block text="text-body" className="w-48" /> : undefined} />
+      <PageHeader title="Templates" subtitle={fromProperty ? <Block text="text-body" className="w-48" /> : undefined} />
     </>
   );
 }

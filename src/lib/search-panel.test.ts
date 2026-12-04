@@ -92,14 +92,14 @@ test("on a property page Create leads with the property's rows, with its address
   const first = create.entries.map((e) => (e.kind === "command" ? [e.command.label, e.command.place, e.command.href] : null));
   assert.deepEqual(first.slice(0, 2), [
     ["New task", "767 Prospect Ave", "/tasks/new?propertyId=p1"],
-    ["Apply playbook", "767 Prospect Ave", "/templates?property=p1"],
+    ["Apply template", "767 Prospect Ave", "/templates?property=p1"],
   ]);
 });
 
 test("one character: Recent and the commands whose words start with it", () => {
   const view = compose({ q: "p", recent: { rows: [property("p1", "767 Prospect Ave"), task("t1", "Fix porch light")], loaded: true } });
   assert.deepEqual(titles(view), ["Recent", "Create", "Go to"]);
-  assert.deepEqual(labels(view), ["767 Prospect Ave", "Fix porch light", "New property", "Portfolio", "Playbooks"]);
+  assert.deepEqual(labels(view), ["767 Prospect Ave", "Fix porch light", "New property", "Portfolio"]);
   assert.equal(view.notice, null);
 });
 

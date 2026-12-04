@@ -49,7 +49,7 @@ export default async function ApplyPlaybookPage({ params, searchParams }: PagePr
   return (
     <div className="max-w-3xl">
       <div className="mb-1">
-        <BackLink fallback={`/templates${initialProperty ? `?property=${initialProperty}` : ""}`} label="Playbooks" />
+        <BackLink fallback={`/templates${initialProperty ? `?property=${initialProperty}` : ""}`} label="Templates" />
       </div>
       <PageHeader title={template.name} />
       <ApplyFlow

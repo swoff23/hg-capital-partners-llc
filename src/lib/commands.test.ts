@@ -71,7 +71,7 @@ test("ids are unique in each list, and a tab names its section", () => {
   assert.equal(rentRoll?.parent, "Financials");
   assert.deepEqual(
     GO_TO.map((c) => c.label),
-    ["Home", "Deals", "Portfolio", "Draws", "Tenants", "Financials", "Rent roll", "Settings", "Tasks", "Contractors", "Playbooks", "Settings", "Move-in form", "Storage"],
+    ["Home", "Deals", "Portfolio", "Draws", "Tenants", "Financials", "Rent roll", "Settings", "Tasks", "Contractors", "Templates", "Settings", "Move-in form", "Storage"],
   );
 });
 
@@ -92,7 +92,7 @@ test("createCommands: four everywhere, and the record's own lead on its page", (
   );
 
   const onProperty = createCommands({ kind: "property", id: "p 1" }, "767 Prospect Ave");
-  assert.deepEqual(onProperty.map((c) => c.label), ["New task", "Apply playbook", "New deal", "New property", "New contractor"]);
+  assert.deepEqual(onProperty.map((c) => c.label), ["New task", "Apply template", "New deal", "New property", "New contractor"]);
   assert.equal(onProperty[0].href, "/tasks/new?propertyId=p%201");
   assert.equal(onProperty[1].href, "/templates?property=p%201");
   assert.equal(onProperty[0].place, "767 Prospect Ave");
@@ -112,7 +112,8 @@ test("createCommands: without the address yet, the row says which record", () =>
 test("one character keeps the commands with a word that starts with it", () => {
   const all = [...createCommands(null), ...GO_TO];
   const labels = (q: string) => commandsByWordStart(all, q).map((c) => c.label);
-  assert.deepEqual(labels("p"), ["New property", "Portfolio", "Playbooks"]);
+  assert.deepEqual(labels("p"), ["New property", "Portfolio"]);
+  assert.ok(labels("t").includes("Templates"));
   assert.ok(labels("r").includes("Rent roll"));
   assert.ok(labels("f").includes("Financials"), "a tab is found by its section too");
   assert.equal(labels("").length, all.length);

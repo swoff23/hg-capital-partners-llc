@@ -61,7 +61,7 @@ export async function applyPlaybookWith(
   p: core.Principal,
   now: Date = new Date(),
 ): Promise<AppliedPlaybook> {
-  if (p.kind !== "staff") throw new core.TaskRuleError("Only staff can apply a playbook.");
+  if (p.kind !== "staff") throw new core.TaskRuleError("Only staff can apply a template.");
   const rows = input.rows.filter((r) => r.title.trim().length >= 2);
   if (rows.length === 0) throw new core.TaskRuleError("Keep at least one task.");
 
@@ -73,7 +73,7 @@ export async function applyPlaybookWith(
     db.user.findMany({ where: { id: { in: userIds } }, select: { id: true } }),
     db.contact.findMany({ where: { id: { in: contactIds }, active: true, ...liveRecord }, select: { id: true } }),
   ]);
-  if (!template) throw new core.TaskRuleError("That playbook no longer exists.");
+  if (!template) throw new core.TaskRuleError("That template no longer exists.");
   if (!property) throw new core.TaskRuleError("Choose a property.");
   // A unit is one of the building's own, as written; a stale pick (renamed since) is refused, not saved.
   const unitLabel = input.unitLabel?.trim() || null;
@@ -83,7 +83,7 @@ export async function applyPlaybookWith(
   // The box only shows on a playbook whose date moves someone in or out; one renamed since has none.
   const lease = input.lease ?? null;
   if (lease && playbookKind(template.anchorLabel) !== lease.kind) {
-    throw new core.TaskRuleError("This playbook changed since you opened it. Reload the page.");
+    throw new core.TaskRuleError("This template changed since you opened it. Reload the page.");
   }
   const liveUsers = new Set(users.map((u) => u.id));
   const liveContacts = new Set(contacts.map((c) => c.id));

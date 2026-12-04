@@ -7,6 +7,7 @@ import { X } from "lucide-react";
 import type { TaskStatus } from "@prisma/client";
 import type { AssigneeContractor, AssigneeUser, AssigneeValue } from "@/components/assignee-picker";
 import { CreateForm } from "@/components/create-form";
+import { TemplateMenu, type TemplateChoice } from "./template-menu";
 import { DatePanel, DatePicker } from "@/components/due-date-picker";
 import { AssigneePicker, PropertyUnitPicker } from "@/components/entity-picker";
 import type { MenuFollowUp } from "@/components/menu";
@@ -113,6 +114,7 @@ export function NewTaskForm({
   contractors,
   recent,
   properties,
+  templates,
   context,
   meId,
   today,
@@ -124,6 +126,8 @@ export function NewTaskForm({
   /** The people the viewer assigned last, for the picker's Recent rows. */
   recent: AssigneeValue[];
   properties: PropertyOption[];
+  /** The header's Template menu: each template's Apply page, with the property picked here. */
+  templates: TemplateChoice[];
   context: NewTaskContext | null;
   meId: string;
   today: Ymd;
@@ -274,6 +278,7 @@ export function NewTaskForm({
       leaveTitle="Leave the new task?"
       backHref="/tasks"
       createMore
+      headerAction={<TemplateMenu templates={templates} propertyId={values.propertyId} />}
       values={values}
       onRestore={(draft) => {
         // Over a blank form, so a draft kept before a field existed still has every field.

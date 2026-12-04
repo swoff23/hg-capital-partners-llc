@@ -323,7 +323,7 @@ export function ApplyFlow({
         {property && open_ > 0 && (
           // Neutral: nothing is wrong, it may be exactly what's wanted (BPLAY-V01).
           <p className="truncate text-meta text-muted-foreground">
-            {open_} {open_ === 1 ? "task from this playbook is" : "tasks from this playbook are"} still open here.{" "}
+            {open_} {open_ === 1 ? "task from this template is" : "tasks from this template are"} still open here.{" "}
             <TextLink href={`/tasks?property=${encodeURIComponent(property.id)}`}>Open {open_ === 1 ? "it" : "them"}</TextLink>
           </p>
         )}

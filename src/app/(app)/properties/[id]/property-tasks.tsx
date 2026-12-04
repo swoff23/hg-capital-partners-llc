@@ -66,8 +66,8 @@ export function PropertyTasksSection({
         <>
           <LinkButton href={`/templates?property=${propertyId}`} size="sm">
             {/* Below 360 the two buttons leave the heading no room, so the label shortens rather than truncates. */}
-            <span className="max-[360px]:hidden">Apply playbook</span>
-            <span className="min-[360px]:hidden">Playbook</span>
+            <span className="max-[360px]:hidden">Apply template</span>
+            <span className="min-[360px]:hidden">Template</span>
           </LinkButton>
           <LinkButton href={`/tasks/new?propertyId=${propertyId}`} size="sm">
             <Plus aria-hidden="true" strokeWidth={1.75} className="h-4 w-4" />

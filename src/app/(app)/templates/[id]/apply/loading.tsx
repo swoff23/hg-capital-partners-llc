@@ -12,7 +12,7 @@ export default function ApplyLoading() {
   return (
     <LoadingScreen className="max-w-3xl">
       <div className="mb-1">
-        <BackLink fallback="/templates" label="Playbooks" />
+        <BackLink fallback="/templates" label="Templates" />
       </div>
       {/* PageHeader's box: the playbook's name at title height. */}
       <div className="mb-5">

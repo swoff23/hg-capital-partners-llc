@@ -85,6 +85,8 @@ export type CreateFormProps<V, R> = {
   onCreated: (data: R, more: boolean) => void;
   /** Offer "Create more" in the sheet's footer. */
   createMore?: boolean;
+  /** A control beside the title: in the sheet's header by the X, on the page at the h1's end (New task's Template menu). */
+  headerAction?: ReactNode;
   size?: "md" | "lg";
   /** Classes for the sheet itself, such as a fixed width so it doesn't resize as its chips change. */
   sheetClassName?: string;
@@ -132,6 +134,7 @@ export function CreateForm<V, R>({
   action,
   onCreated,
   createMore = false,
+  headerAction,
   size,
   sheetClassName,
   fullHeight,
@@ -263,6 +266,7 @@ export function CreateForm<V, R>({
         pending={pending}
         error={formError}
         createMore={createMore ? { isSelected: more, onChange: setMore } : undefined}
+        headerAction={headerAction}
         values={values}
         discardTitle={discardTitle}
         leaveTitle={leaveTitle}
@@ -278,6 +282,7 @@ export function CreateForm<V, R>({
   return (
     <PageBody
       title={title}
+      headerAction={headerAction}
       primary={primary}
       pending={pending}
       error={formError}
@@ -296,6 +301,7 @@ export function CreateForm<V, R>({
 /** The page version: the h1, the fields flat on the page, the error line and the buttons under them. */
 function PageBody({
   title,
+  headerAction,
   primary,
   pending,
   error,
@@ -308,6 +314,7 @@ function PageBody({
   children,
 }: {
   title: string;
+  headerAction?: ReactNode;
   primary: string;
   pending: boolean;
   error?: string;
@@ -332,7 +339,7 @@ function PageBody({
   return (
     // A form on the page itself, no card around it (section 9, Cards and sections).
     <div className="max-w-xl">
-      <PageHeader title={title} />
+      <PageHeader title={title} actions={headerAction} />
       <form noValidate onSubmit={submit} onKeyDown={onKeyDown} className="space-y-4">
         {children}
         <div className="space-y-3">

@@ -10,7 +10,7 @@ import { shortAddress } from "@/lib/normalize";
 import { parseTemplateItems } from "@/lib/tasks/template-items";
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "Playbooks" };
+export const metadata: Metadata = { title: "Templates" };
 
 /**
  * Playbooks (D28): the task templates imported from Asana. Pick one to apply
@@ -39,9 +39,9 @@ export default async function TemplatesPage({ searchParams }: PageProps<"/templa
           <BackLink fallback={`/properties/${property.id}`} label={shortAddress(property.address)} />
         </div>
       )}
-      <PageHeader title="Playbooks" subtitle={property ? `Apply one to ${shortAddress(property.address)}` : undefined} />
+      <PageHeader title="Templates" subtitle={property ? `Apply one to ${shortAddress(property.address)}` : undefined} />
       {templates.length === 0 ? (
-        <EmptyState>No playbooks yet.</EmptyState>
+        <EmptyState>No templates yet.</EmptyState>
       ) : (
         <ul className="divide-y divide-border border-t border-border">
           {templates.map((t) => {
