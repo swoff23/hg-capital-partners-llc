@@ -10,9 +10,9 @@
 //
 // Steps (name one or more, or "all"):
 //   css    Both builds' CSS by resolved value. Reads each side's
-//          .next-devices/static/chunks/*.css (npm run test:devices builds it),
-//          or --css-dir <dir> for both sides, or --base-css-dir and
-//          --landing-css-dir.
+//          .next-devices/static/chunks/*.css (built and kept by
+//          DEVICES_KEEP_BUILD=1 npm run test:devices), or --css-dir <dir>
+//          for both sides, or --base-css-dir and --landing-css-dir.
 //   order  Same-property class pairs whose Tailwind order flips with the new
 //          names. Fails when one literal or template outside cn() in src
 //          carries both classes of a pair.

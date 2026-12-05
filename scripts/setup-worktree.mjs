@@ -3,7 +3,10 @@
 // server and the device check. Run it again any time; each step skips itself
 // when it's already done.
 //
-//   1. packages   npm ci, when node_modules is missing
+//   1. packages   when node_modules is missing: cloned from another worktree
+//                 whose installed packages match this lock file, else npm ci.
+//                 A clone (macOS APFS) shares disk with its source until either
+//                 side changes a file, so it costs MBs instead of about 1 GB.
 //   2. .env       copied from the main checkout
 //   3. database   one of its own, copied from the seed and brought up to this
 //                 branch's migrations
@@ -91,13 +94,57 @@ process.chdir(root);
 
 // --- 1. Packages -------------------------------------------------------------
 
+/** A lock file's packages by path, without the root project's own entry. */
+function lockedPackages(file) {
+  const { packages = {} } = JSON.parse(fs.readFileSync(file, "utf8"));
+  delete packages[""];
+  return packages;
+}
+
+/**
+ * Whether dir's node_modules holds exactly what this lock file installs. npm
+ * records what it installed in node_modules/.package-lock.json: each entry a
+ * copy of the lock file's, minus optional packages for other platforms.
+ */
+function installedMatches(dir, wanted) {
+  let installed;
+  try {
+    installed = lockedPackages(path.join(dir, "node_modules", ".package-lock.json"));
+  } catch {
+    return false;
+  }
+  const same = Object.entries(installed).every(([key, entry]) => JSON.stringify(entry) === JSON.stringify(wanted[key]));
+  return same && Object.entries(wanted).every(([key, entry]) => key in installed || entry.optional || entry.devOptional);
+}
+
+/** Another worktree of this repo, the main checkout included, to clone node_modules from. */
+function packageDonor() {
+  if (process.platform !== "darwin") return null;
+  const wanted = lockedPackages(path.join(root, "package-lock.json"));
+  const worktrees = git(["worktree", "list", "--porcelain"])
+    .split("\n")
+    .filter((line) => line.startsWith("worktree "))
+    .map((line) => line.slice("worktree ".length));
+  return worktrees.find((dir) => path.resolve(dir) !== path.resolve(root) && installedMatches(dir, wanted)) ?? null;
+}
+
 let installed = false;
-if (fs.existsSync(path.join(root, "node_modules", ".package-lock.json"))) {
+const modules = path.join(root, "node_modules");
+if (fs.existsSync(path.join(modules, ".package-lock.json"))) {
   say("ok", "packages", "already installed");
 } else {
-  quiet("packages", "npm", ["ci", "--no-audit", "--no-fund"]);
-  installed = true;
-  say("ok", "packages", "installed with npm ci");
+  // No install record means an interrupted install, which npm ci would delete too.
+  fs.rmSync(modules, { recursive: true, force: true });
+  const donor = packageDonor();
+  if (donor && spawnSync("cp", ["-cR", path.join(donor, "node_modules"), modules]).status === 0) {
+    installed = true;
+    say("ok", "packages", `cloned from ${path.basename(donor)}, which has the same lock file`);
+  } else {
+    fs.rmSync(modules, { recursive: true, force: true });
+    quiet("packages", "npm", ["ci", "--no-audit", "--no-fund"]);
+    installed = true;
+    say("ok", "packages", "installed with npm ci");
+  }
 }
 
 // --- 2. .env -----------------------------------------------------------------
