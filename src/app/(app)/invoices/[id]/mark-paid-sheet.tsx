@@ -1,5 +1,6 @@
 "use client";
 import { useState, useTransition } from "react";
+import { useGoBack } from "@/components/back-link";
 import { DatePicker } from "@/components/due-date-picker";
 import { FormSheet } from "@/components/form-sheet";
 import { Select } from "@/components/select";
@@ -16,7 +17,8 @@ const METHOD_ITEMS = PAY_METHODS.map((m) => ({ id: m, label: PAY_METHOD_LABEL[m]
 /**
  * Mark paid (docs/contractor-invoices-plan.md, M8 and 6.1 item 5): a FormSheet with the day (today to start), how
  * and an optional check number or note, the total riding in the primary. It puts focus nowhere, so a phone's
- * keyboard doesn't jump up for an optional note. On success the sheet closes and a toast says who hears, with Undo
+ * keyboard doesn't jump up for an optional note. On success the sheet closes, the page goes back to the invoices list
+ * (Connor, Dec 8) and a toast says who hears, with Undo
  * for as long as the toast stays. If the other partner marked it first, the sheet closes, the page already shows
  * Paid, and the toast says so.
  */
@@ -35,6 +37,7 @@ export function MarkPaidSheet({
   onClose: () => void;
 }) {
   const { toast } = useToast();
+  const goBack = useGoBack("/invoices");
   const [pending, start] = useTransition();
   const [paidOn, setPaidOn] = useState<Ymd>(today);
   const [method, setMethod] = useState<string>(DEFAULT_PAY_METHOD);
@@ -67,6 +70,8 @@ export function MarkPaidSheet({
         return;
       }
       onClose();
+      // Paid is the end of an invoice's work here, so go back to the list (with its filters) it was opened from.
+      goBack();
       const { paidAt, detail } = res.data;
       toast({
         message: "Marked paid",

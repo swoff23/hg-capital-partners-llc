@@ -37,6 +37,18 @@ function withoutAsk(href: string): string {
 }
 
 /**
+ * Back the way BackLink goes, for a page that sends someone back once they've finished (marking an invoice paid):
+ * the exact previous page when we came from inside the app, otherwise `fallback`.
+ */
+export function useGoBack(fallback: string): () => void {
+  const router = useRouter();
+  return () => {
+    if (cameFromApp()) router.back();
+    else router.push(fallback);
+  };
+}
+
+/**
  * Back navigation: returns to the exact previous page (filters + scroll intact) when we
  * arrived from within the app, otherwise falls back to the section root.
  * A standalone link known by its place above the title: text-meta 500 in
@@ -57,13 +69,8 @@ export function BackLink({
   /** The arrow alone, as a 44px ghost icon button named by `label` (the contractor's job header; Connor, Nov 22). */
   iconOnly?: boolean;
 }) {
-  const router = useRouter();
+  const goBack = useGoBack(fallback);
   const guard = useLeaveGuard();
-
-  function goBack() {
-    if (cameFromApp()) router.back();
-    else router.push(fallback);
-  }
 
   return (
     <button
