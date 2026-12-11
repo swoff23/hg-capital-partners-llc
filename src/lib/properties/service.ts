@@ -176,7 +176,7 @@ async function linkToDeal(id: string, by: Editor): Promise<void> {
 const TEXT_FIELDS = [
   "llcOwner", "attorney", "status", "notes",
   "lender", "loanServicer", "loanNumber", "loanType",
-  "insuranceCarrier", "insurancePolicyNo", "insuranceLiability",
+  "insuranceCarrier", "insurancePolicyNo", "insuranceLiability", "insuranceMortgagee",
 ] as const;
 const MONEY_FIELDS = [
   "value", "replacementCost", "purchasePrice", "rehabMonths", "baths",

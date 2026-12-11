@@ -222,6 +222,8 @@ model Property {
   insuranceLiability   String? // free text, e.g. "1M / 2M"
   insurancePremium     Decimal?  @db.Decimal(12, 2)
   insuranceRenewalDate DateTime?
+  // The lender's mortgagee clause as the carrier needs it on the policy ("Fay Servicing ISAOA-ATIMA", address, email). Free text.
+  insuranceMortgagee   String?   @db.Text
 
   // Other key dates (Buffalo: quarterly taxes — we track the next one).
   propertyTaxDueDate       DateTime?

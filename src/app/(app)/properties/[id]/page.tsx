@@ -298,6 +298,7 @@ export default async function PropertyPage({ params }: PageProps<"/properties/[i
                 insuranceCoverage: d(property.insuranceCoverage),
                 insuranceDeductible: d(property.insuranceDeductible),
                 insuranceLiability: property.insuranceLiability,
+                insuranceMortgagee: property.insuranceMortgagee,
                 insuranceRenewalDate: ymd(property.insuranceRenewalDate),
                 replacementCost: d(property.replacementCost),
               }}

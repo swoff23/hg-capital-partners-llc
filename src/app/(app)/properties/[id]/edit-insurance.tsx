@@ -17,6 +17,7 @@ export type EditableInsurance = {
   insuranceCoverage: string | null;
   insuranceDeductible: string | null;
   insuranceLiability: string | null;
+  insuranceMortgagee: string | null;
   insuranceRenewalDate: string | null;
   replacementCost: string | null;
 };
@@ -25,8 +26,9 @@ export type EditableInsurance = {
  * Insurance (forms 4.2, 3.2 A): the renewal first, since a lapse means a
  * force-placed policy, then the premium and the replacement cost, always
  * shown and each changed where it stands. Carrier, policy number, coverage,
- * deductible and liability fold behind "5 more fields", filled or not
- * (docs/specs/property-page.md 2.2). The policy number is a code: one tap
+ * deductible, liability and the mortgagee clause fold behind "6 more fields",
+ * filled or not (docs/specs/property-page.md 2.2). The clause is a few lines,
+ * edited like the contractor's mailing address: Save or ⌘↵, never on blur. The policy number is a code: one tap
  * copies it, and the section's ⋯ holds "Change policy number".
  */
 export function PropertyInsuranceSection({ insurance: p }: { insurance: EditableInsurance }) {
@@ -121,6 +123,23 @@ export function PropertyInsuranceSection({ insurance: p }: { insurance: Editable
             empty: isBlank(p.insuranceLiability),
             fold: true,
             node: <PropertyFact {...common} field="insuranceLiability" label="Liability" kind="text" value={p.insuranceLiability} empty="Add liability" />,
+          },
+          {
+            key: "insuranceMortgagee",
+            empty: isBlank(p.insuranceMortgagee),
+            fold: true,
+            node: (
+              <PropertyFact
+                {...common}
+                field="insuranceMortgagee"
+                label="Mortgagee"
+                name="Mortgagee clause"
+                kind="multiline"
+                inRail={false}
+                value={p.insuranceMortgagee}
+                empty="Add mortgagee"
+              />
+            ),
           },
         ]}
       />

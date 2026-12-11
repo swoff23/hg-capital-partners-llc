@@ -58,7 +58,7 @@ The fact strip doesn't change. The header changed on Nov 14 (see Header under th
   |---|---|---|
   | Details | Value, Purchase date, Purchase price, Refinance date, Beds, Baths, Square feet, Entity | Attorney, Status, Move-in form, Registration, Tax due |
   | Loan | Maturity, Balance, Lender, Rate, Payment / mo | Servicer, Loan #, Loan type, Original loan, Escrow, Originated |
-  | Insurance | Renewal, Premium, Replacement | Carrier, Policy #, Coverage, Deductible, Liability |
+  | Insurance | Renewal, Premium, Replacement | Carrier, Policy #, Coverage, Deductible, Liability, Mortgagee (the lender's mortgagee clause, a few lines, added Dec 10 2026) |
 
   Registration and Tax due used to never fold, since setting one creates its reminder task; Connor chose to fold them.
 - **Folding.** The last row of the section reads "5 more fields" with a chevron. A tap opens the folded rows under the shown ones, in their usual order, so the shown rows never move, and the row turns into "Fewer fields". While it's open the lower rows stay put, even one you fill. Rows stay 40px with a mouse and 48 on touch at every width, and nothing depends on hover. (`RailFold` still folds an empty row that is neither `keep` nor `fold`, for a future section; none of the three uses that now.)
