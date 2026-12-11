@@ -67,7 +67,7 @@ test("portfolioPosition: all four over the properties with a value, so they reco
 test("portfolioPosition: the tester's case, a Hold property with a $300,000 loan and no value", () => {
   const values = [430_000, 428_000, 280_000, 850_000, 280_000, 550_000, 290_000, 450_000, 275_000, 275_000, 315_000];
   const loans = [321_603.45, 257_143.5, 178_569, 495_473, 163_700, 389_415, 210_000, 341_000, 146_445, 146_445, 216_191];
-  const props = [...values.map((value, i) => P({ value, balance: loans[i] })), P({ status: "Hold", value: null, balance: 300_000 })];
+  const props = [...values.map((value, i) => P({ value, balance: loans[i] })), P({ status: "Rehabbing", value: null, balance: 300_000 })];
   const pos = portfolioPosition(props);
   // Before, Loan balance read $3,165,985 beside Equity $1,557,015: Value less Loan didn't come to Equity.
   assert.equal(pos.value, 4_423_000);
@@ -101,7 +101,7 @@ test("leftOutLine: names one property, counts several, says nothing for none", (
 test("isSold reads the stored status", () => {
   assert.equal(isSold("Sold"), true);
   assert.equal(isSold(" sold "), true);
-  assert.equal(isSold("Stabilized"), false);
+  assert.equal(isSold("Refinanced"), false);
   assert.equal(isSold(null), false);
 });
 

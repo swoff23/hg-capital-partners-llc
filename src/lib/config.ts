@@ -115,11 +115,7 @@ export const TEMPLATE_BUCKET = "Template";
 
 export const PROPERTY_STATUSES = [
   "Rehabbing",
-  "Refinancing",
   "Refinanced",
-  "Stabilized",
-  "Hold",
-  "Flip",
   "Sold",
 ] as const;
 

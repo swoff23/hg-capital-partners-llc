@@ -9,19 +9,13 @@ type PropertyStatusName = (typeof PROPERTY_STATUSES)[number];
  * The property lifecycle on the status ring (docs/brand-guidelines.md,
  * section 9), as deal stages do it (components/deal-stage.tsx): StatusMark's
  * stage variant fills the ring in lifecycle order, in --fg-2. Rehabbing is a
- * quarter, Refinancing half, Refinanced three-quarters and Stabilized full;
- * Sold is the check in --ok. Hold is the pause bars and Flip the clock hands,
- * since a flip is on a timetable.
+ * quarter and Refinanced three-quarters; Sold is the check in --ok.
  */
 type Mark = { stage: StageFill } | { glyph: TaskStatus; tone: string };
 
 const STATUS_MARK: Record<PropertyStatusName, Mark> = {
   Rehabbing: { stage: "quarter" },
-  Refinancing: { stage: "half" },
   Refinanced: { stage: "three-quarter" },
-  Stabilized: { stage: "full" },
-  Hold: { glyph: "WAITING", tone: "text-fg-2" },
-  Flip: { glyph: "SCHEDULED", tone: "text-fg-2" },
   Sold: { glyph: "DONE", tone: "text-ok" },
 };
 

@@ -15,10 +15,10 @@ import {
 } from "./list";
 
 const ROWS = [
-  { id: "oxford118", address: "118 Oxford Ave, Buffalo, NY 14209", value: 410_000, units: 3, status: "Stabilized" },
+  { id: "oxford118", address: "118 Oxford Ave, Buffalo, NY 14209", value: 410_000, units: 3, status: "Refinanced" },
   { id: "oxford15", address: "15 Oxford Ave, Buffalo, NY 14209", value: 250_000, units: 2, status: "Rehabbing" },
   { id: "congress", address: "118 Congress St. Buffalo, NY 14213", value: null, units: null, status: null },
-  { id: "tamarack", address: "56 Tamarack St, Buffalo, NY 14209", value: "310000.00", units: 4, status: "Stabilized" },
+  { id: "tamarack", address: "56 Tamarack St, Buffalo, NY 14209", value: "310000.00", units: 4, status: "Refinanced" },
   { id: "mariner", address: "58 Mariner Street, Buffalo, NY 14201", value: 90_000, units: 4, status: "Sold" },
 ];
 const ids = (rows: { id: string }[]) => rows.map((r) => r.id);
@@ -58,7 +58,7 @@ test("status options: lifecycle order first, then typed ones, 'No status' last, 
     options.map((o) => [o.key, o.label, o.count]),
     [
       ["Rehabbing", "Rehabbing", 1],
-      ["Stabilized", "Stabilized", 2],
+      ["Refinanced", "Refinanced", 2],
       ["Sold", "Sold", 1],
       ["Zoning hold", "Zoning hold", 2],
       [NO_STATUS, "No status", 1],
@@ -68,7 +68,7 @@ test("status options: lifecycle order first, then typed ones, 'No status' last, 
 });
 
 test("the Status filter keeps the picked ones, and 'none' keeps the properties with no status", () => {
-  assert.deepEqual(ids(filterByStatus(ROWS, ["Stabilized"])), ["oxford118", "tamarack"]);
+  assert.deepEqual(ids(filterByStatus(ROWS, ["Refinanced"])), ["oxford118", "tamarack"]);
   assert.deepEqual(ids(filterByStatus(ROWS, ["Sold", NO_STATUS])), ["congress", "mariner"]);
   assert.equal(filterByStatus(ROWS, []).length, ROWS.length);
 });
@@ -98,7 +98,7 @@ const T = (status: string | null, units: number | null, value: unknown, over: { 
 });
 
 test("listTotals: the owned rows, labelled 'owned' once one of the rows has sold", () => {
-  const rows = [T("Stabilized", 3, "410000.00", { openTasks: 2, purchase: 300_000 }), T(null, null, null), T("Sold", 2, 250_000)];
+  const rows = [T("Refinanced", 3, "410000.00", { openTasks: 2, purchase: 300_000 }), T(null, null, null), T("Sold", 2, 250_000)];
   assert.deepEqual(listTotals(rows), { label: "2 owned", count: 2, units: 3, openTasks: 2, purchase: 300_000, value: 410_000 });
   assert.equal(listTotals(rows.slice(0, 2)).label, "2 properties");
   assert.equal(listTotals(rows.slice(0, 1)).label, "1 property");
@@ -113,7 +113,7 @@ test("listTotals: under the Sold filter the footer totals the sold rows it sits 
 });
 
 test("listTotals: an archived row is in no count or sum, even under the Archived pick", () => {
-  const live = T("Stabilized", 3, 410_000, { openTasks: 2, purchase: 300_000 });
+  const live = T("Refinanced", 3, 410_000, { openTasks: 2, purchase: 300_000 });
   const archived = { ...T("Rehabbing", 4, 900_000, { openTasks: 5, purchase: 700_000 }), archived: true };
   assert.deepEqual(listTotals([live, archived]), listTotals([live]), "the archived row adds nothing");
   assert.equal(listTotals([live, archived]).label, "1 property", "and doesn't turn the label into 'owned'");
