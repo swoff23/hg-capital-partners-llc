@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="540" viewBox="0 0 1180 540" font-family="Geist, -apple-system, system-ui, sans-serif">
+<title>Lease dates, question 3: the Details rail for an upcoming lease, a current one after notice, a past lease, and an imported lease with no dates</title>
+<rect width="1180" height="540" fill="#ffffff"/>
+<text x="32" y="36" font-size="15" font-weight="600" fill="#152133">Q3. The rest of the cases, with B's rows</text>
+<text x="32" y="56" font-size="11" fill="#5b6576">Only the date rows are drawn. Rent, Housing authority and Deposit stay as they are, under them.</text>
+
+<!-- Upcoming -->
+<g transform="translate(32 80)">
+<text x="0" y="12" font-size="12" font-weight="600" fill="#152133">Upcoming</text>
+<rect x="0" y="22" width="260" height="190" rx="12" fill="#ffffff" stroke="#e7e5e0"/>
+<g font-size="11">
+<text x="16" y="56" fill="#5b6576">Lease</text><text x="96" y="56" fill="#152133">Jul 1, 2027 to Jun 30, 2028</text>
+</g>
+<text x="16" y="96" font-size="10.5" fill="#424e61">No "Tenant since" row: they haven't</text>
+<text x="16" y="110" font-size="10.5" fill="#424e61">moved in, and the status at the top</text>
+<text x="16" y="124" font-size="10.5" fill="#424e61">already reads Upcoming.</text>
+<text x="16" y="152" font-size="10.5" fill="#424e61">Moving the first term's start moves</text>
+<text x="16" y="166" font-size="10.5" fill="#424e61">the move-in day with it.</text>
+</g>
+
+<!-- Current, notice -->
+<g transform="translate(312 80)">
+<text x="0" y="12" font-size="12" font-weight="600" fill="#152133">Current, after notice</text>
+<rect x="0" y="22" width="260" height="190" rx="12" fill="#ffffff" stroke="#e7e5e0"/>
+<g font-size="11">
+<text x="16" y="56" fill="#5b6576">Moving out</text><text x="96" y="56" fill="#152133">Jan 31, 2027</text>
+<text x="16" y="84" fill="#5b6576">Lease</text><text x="96" y="84" fill="#152133">Jun 1, 2026 to May 31, 2027</text>
+<text x="16" y="112" fill="#5b6576">Tenant since</text><text x="96" y="112" fill="#152133">Jun 2023</text>
+</g>
+<text x="16" y="148" font-size="10.5" fill="#424e61">Moving out goes first: it's the date</text>
+<text x="16" y="162" font-size="10.5" fill="#424e61">that matters now. Clearing it brings</text>
+<text x="16" y="176" font-size="10.5" fill="#424e61">back "They gave notice".</text>
+</g>
+
+<!-- Past -->
+<g transform="translate(592 80)">
+<text x="0" y="12" font-size="12" font-weight="600" fill="#152133">Past</text>
+<rect x="0" y="22" width="260" height="190" rx="12" fill="#ffffff" stroke="#e7e5e0"/>
+<g font-size="11">
+<text x="16" y="56" fill="#5b6576">Lived here</text><text x="96" y="56" fill="#152133">Jun 2023 to Jan 2027</text>
+<text x="16" y="84" fill="#5b6576">Last lease</text><text x="96" y="84" fill="#152133">Jun 1, 2026 to May 31, 2027</text>
+</g>
+<text x="16" y="120" font-size="10.5" fill="#424e61">One row for the whole stay. Tap it to</text>
+<text x="16" y="134" font-size="10.5" fill="#424e61">fix either date. No "gave notice" link.</text>
+</g>
+
+<!-- Imported, nothing -->
+<g transform="translate(872 80)">
+<text x="0" y="12" font-size="12" font-weight="600" fill="#152133">Imported, no dates</text>
+<rect x="0" y="22" width="260" height="190" rx="12" fill="#ffffff" stroke="#e7e5e0"/>
+<g font-size="11">
+<text x="16" y="56" fill="#5b6576">Lease</text><text x="96" y="56" fill="#7a5a12" text-decoration="underline">Add the signed lease</text>
+<text x="16" y="84" fill="#5b6576">Tenant since</text><text x="96" y="84" fill="#8a8f99">Add move-in date</text>
+<text x="16" y="112" fill="#7a5a12" text-decoration="underline">They gave notice</text>
+</g>
+<text x="16" y="148" font-size="10.5" fill="#424e61">With a term but no move-in, Tenant</text>
+<text x="16" y="162" font-size="10.5" fill="#424e61">since shows the first term's start.</text>
+</g>
+
+<g transform="translate(32 330)">
+<text x="0" y="12" font-size="12" font-weight="600" fill="#152133">How the rows behave</text>
+<g font-size="11" fill="#424e61">
+<text x="0" y="36">Lease: tapping it opens that term's sheet, the same one a Terms row opens. "Term ends" leaves the rail; it lives in this line now.</text>
+<text x="0" y="56">Tenant since: tap to edit the move-in day. It shows month and year; the picker shows the full date.</text>
+<text x="0" y="76">They gave notice: opens a date picker. Saving reads "Dana Lee moves out Jan 31" with Undo, as today, and the lease-end reminder stops.</text>
+<text x="0" y="96">Month to month reads "Lease  Since Jun 1, 2026, month to month".</text>
+<text x="0" y="124">Laptop 1280: the rail as drawn. Tablet 768 and phone 375: the same rows as chips under the title, in this order;</text>
+<text x="0" y="140">"Jun 1, 2026 to May 31, 2027" shortens to "Jun 2026 to May 2027" on a chip so it stays on one line.</text>
+</g>
+</g>
+</svg>

@@ -12,7 +12,6 @@ const newLeaseSchema = z
     propertyId: z.string().min(1, "Choose a property."),
     unitId: z.string().nullable(),
     tenants: z.array(z.object({ fullName: text(500), phone: text(200), email: text(600) }).strict()).max(50),
-    movesIn: text(40),
     deposit: text(40),
     startsOn: text(40),
     endsOn: text(40),
@@ -27,7 +26,7 @@ const newLeaseSchema = z
 /**
  * Save a new lease from the New lease page: the household, when they move in,
  * the first term and the money. The service checks every line and refuses with
- * the field it's about (`unitId`, `movesIn`, `tenants.0.fullName`, `rent`), and
+ * the field it's about (`unitId`, `startsOn`, `tenants.0.fullName`, `rent`), and
  * nothing is saved until all of it reads.
  */
 export async function createNewLease(input: z.input<typeof newLeaseSchema>): Promise<ActionResult<{ id: string }>> {
@@ -40,7 +39,6 @@ export async function createNewLease(input: z.input<typeof newLeaseSchema>): Pro
         unitId: v.unitId,
         tenants: v.tenants.map((t) => ({ new: { fullName: t.fullName, phone: t.phone, email: t.email } })),
         primary: 0,
-        movesIn: v.movesIn,
         deposit: v.deposit,
         term: { startsOn: v.startsOn, endsOn: v.endsOn, rent: v.rent, subsidy: v.subsidy,
           subsidyFrom: v.subsidyFrom,

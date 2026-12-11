@@ -203,6 +203,48 @@ test("addTerm and patchTerm: no overlap, the share at most the rent", { skip }, 
   assert.deepEqual([cleared.subsidy, cleared.subsidyFrom, cleared.subsidyContact, cleared.subsidyEmail], [null, null, null, null]);
 });
 
+test("createLease: with no move-in, they move in the day the first term starts (lease-dates.md D2)", { skip }, async () => {
+  const pid = await property([{ id: "d1", label: "D1" }, { id: "d2", label: "D2" }]);
+  const { id } = await createLease(prisma, { propertyId: pid, unitId: "d1", tenants: [{ new: { fullName: name("Starts") } }], term: { startsOn: "2026-06-01", endsOn: "2027-05-31", rent: "1300" } }, null);
+  const day = (d: Date | null) => d?.toISOString().slice(0, 10) ?? null;
+  assert.equal(day((await prisma.lease.findUniqueOrThrow({ where: { id } })).movesIn), "2026-06-01");
+  // A move-in that's given wins; a playbook lease with no term keeps its own.
+  const given = await createLease(prisma, { propertyId: pid, unitId: "d2", tenants: [{ new: { fullName: name("Given") } }], movesIn: "2028-01-01", term: { startsOn: "2028-01-05", rent: "1300" } }, null);
+  assert.equal(day((await prisma.lease.findUniqueOrThrow({ where: { id: given.id } })).movesIn), "2028-01-01");
+  // An overlap from the term's day is refused on Starts, the field the New lease form has.
+  const refused = await refusal(createLease(prisma, { propertyId: pid, unitId: "d1", tenants: [{ new: { fullName: name("Late") } }], term: { startsOn: "2026-09-01", rent: "1300" } }, null));
+  assert.deepEqual(Object.keys(refused), ["startsOn"]);
+});
+
+test("patchTerm: the first term's start moves a move-in on the same day, and only that (lease-dates.md call 5)", { skip }, async () => {
+  const pid = await property([{ id: "m1", label: "M1" }, { id: "m2", label: "M2" }]);
+  const day = async (leaseId: string) => (await prisma.lease.findUniqueOrThrow({ where: { id: leaseId } })).movesIn?.toISOString().slice(0, 10) ?? null;
+  const { id } = await createLease(prisma, { propertyId: pid, unitId: "m1", tenants: [{ new: { fullName: name("Follow") } }], term: { startsOn: "2026-06-01", endsOn: "2027-05-31", rent: "1300" } }, null);
+  const first = await prisma.leaseTerm.findFirstOrThrow({ where: { leaseId: id } });
+  await patchTerm(prisma, first.id, { startsOn: "2026-06-05" });
+  assert.equal(await day(id), "2026-06-05", "matched, so it follows");
+
+  // A later term never moves it.
+  const renewal = await addTerm(prisma, id, { startsOn: "2027-06-01", endsOn: "2028-05-31", rent: "1350" });
+  await patchTerm(prisma, renewal.id, { startsOn: "2027-06-02" });
+  assert.equal(await day(id), "2026-06-05");
+
+  // A move-in on another day stays.
+  await prisma.lease.update({ where: { id }, data: { movesIn: new Date("2026-05-28T00:00:00Z") } });
+  await patchTerm(prisma, first.id, { startsOn: "2026-06-10" });
+  assert.equal(await day(id), "2026-05-28");
+
+  // Following into the household before is refused on Starts, and nothing saves.
+  const { id: next } = await createLease(prisma, { propertyId: pid, unitId: "m2", tenants: [{ new: { fullName: name("Before") } }], movesIn: "2025-01-01", movesOut: "2026-03-01" }, null);
+  const { id: after } = await createLease(prisma, { propertyId: pid, unitId: "m2", tenants: [{ new: { fullName: name("After") } }], term: { startsOn: "2026-03-01", rent: "1300" } }, null);
+  const afterTerm = await prisma.leaseTerm.findFirstOrThrow({ where: { leaseId: after } });
+  const refused = await refusal(patchTerm(prisma, afterTerm.id, { startsOn: "2026-02-15" }));
+  assert.deepEqual(Object.keys(refused), ["startsOn"]);
+  assert.equal(await day(after), "2026-03-01");
+  assert.equal((await prisma.leaseTerm.findUniqueOrThrow({ where: { id: afterTerm.id } })).startsOn.toISOString().slice(0, 10), "2026-03-01");
+  assert.ok(next);
+});
+
 test("patchTerm moves an older term; deleteTerm keeps its file; restoreTerm brings both back", { skip }, async () => {
   const pid = await property([{ id: "u5", label: "Unit 5" }, { id: "u6", label: "Unit 6" }, { id: "u7", label: "Unit 7" }]);
   const { id } = await createLease(prisma, { propertyId: pid, unitId: "u5", tenants: [{ new: { fullName: name("Terms") } }], term: { startsOn: "2025-10-01", endsOn: "2025-12-10", rent: "1800" } }, null);

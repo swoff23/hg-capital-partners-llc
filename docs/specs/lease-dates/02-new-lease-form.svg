@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="470" viewBox="0 0 1060 470" font-family="Geist, -apple-system, system-ui, sans-serif">
+<title>Lease dates, question 2: the New lease form's Dates group today, and two options for asking one set of dates</title>
+<rect width="1060" height="470" fill="#ffffff"/>
+<text x="32" y="36" font-size="15" font-weight="600" fill="#152133">Q2. The New lease form asks the same thing twice. What should it ask?</text>
+<text x="32" y="56" font-size="11" fill="#5b6576">The Dates group on /tenants/new, laptop width. Choosing Moves in today already copies it into Starts.</text>
+
+<!-- Today -->
+<g transform="translate(32 80)">
+<text x="0" y="12" font-size="12" font-weight="600" fill="#152133">Today</text>
+<rect x="0" y="22" width="320" height="230" rx="12" fill="#ffffff" stroke="#e7e5e0"/>
+<text x="16" y="50" font-size="13" font-weight="600" fill="#152133">Dates</text>
+<g font-size="10.5" fill="#5b6576">
+<text x="16" y="76">Moves in <tspan fill="#8a8f99">(optional)</tspan></text>
+<rect x="16" y="82" width="140" height="28" rx="6" fill="#fbecd9" stroke="#d6d3cc"/>
+<text x="24" y="100" fill="#152133">Jun 1, 2026</text>
+<text x="16" y="132">Starts</text>
+<rect x="16" y="138" width="140" height="28" rx="6" fill="#fbecd9" stroke="#d6d3cc"/>
+<text x="24" y="156" fill="#152133">Jun 1, 2026</text>
+<text x="168" y="132">Ends</text>
+<rect x="168" y="138" width="136" height="28" rx="6" fill="#ffffff" stroke="#d6d3cc"/>
+<text x="176" y="156" fill="#152133">May 31, 2027</text>
+<rect x="16" y="180" width="24" height="14" rx="7" fill="#ffffff" stroke="#d6d3cc"/><circle cx="23" cy="187" r="5" fill="#d6d3cc"/>
+<text x="48" y="191" fill="#152133">Month to month</text>
+</g>
+<text x="16" y="228" font-size="10.5" fill="#424e61">Three dates; the first two match almost always.</text>
+</g>
+
+<!-- A -->
+<g transform="translate(372 80)">
+<text x="0" y="12" font-size="12" font-weight="600" fill="#152133">A. Lease dates only</text>
+<rect x="0" y="22" width="320" height="230" rx="12" fill="#ffffff" stroke="#c9a24a" stroke-width="1.5"/>
+<rect x="218" y="34" width="86" height="18" rx="9" fill="#f3e6c4"/>
+<text x="261" y="47" font-size="9.5" font-weight="600" text-anchor="middle" fill="#7a5a12">Recommended</text>
+<text x="16" y="50" font-size="13" font-weight="600" fill="#152133">Dates</text>
+<g font-size="10.5" fill="#5b6576">
+<text x="16" y="76">Starts</text>
+<rect x="16" y="82" width="140" height="28" rx="6" fill="#ffffff" stroke="#d6d3cc"/>
+<text x="24" y="100" fill="#152133">Jun 1, 2026</text>
+<text x="168" y="76">Ends</text>
+<rect x="168" y="82" width="136" height="28" rx="6" fill="#ffffff" stroke="#d6d3cc"/>
+<text x="176" y="100" fill="#152133">May 31, 2027</text>
+<rect x="16" y="124" width="24" height="14" rx="7" fill="#ffffff" stroke="#d6d3cc"/><circle cx="23" cy="131" r="5" fill="#d6d3cc"/>
+<text x="48" y="135" fill="#152133">Month to month</text>
+</g>
+<text x="16" y="176" font-size="10.5" fill="#424e61">Move-in is saved as the Starts day.</text>
+<text x="16" y="192" font-size="10.5" fill="#424e61">If they moved in another day, fix it after</text>
+<text x="16" y="206" font-size="10.5" fill="#424e61">on the lease page's "Tenant since" row.</text>
+</g>
+
+<!-- B -->
+<g transform="translate(712 80)">
+<text x="0" y="12" font-size="12" font-weight="600" fill="#152133">B. Lease dates, move-in behind a link</text>
+<rect x="0" y="22" width="320" height="230" rx="12" fill="#ffffff" stroke="#e7e5e0"/>
+<text x="16" y="50" font-size="13" font-weight="600" fill="#152133">Dates</text>
+<g font-size="10.5" fill="#5b6576">
+<text x="16" y="76">Starts</text>
+<rect x="16" y="82" width="140" height="28" rx="6" fill="#ffffff" stroke="#d6d3cc"/>
+<text x="24" y="100" fill="#152133">Jun 1, 2026</text>
+<text x="168" y="76">Ends</text>
+<rect x="168" y="82" width="136" height="28" rx="6" fill="#ffffff" stroke="#d6d3cc"/>
+<text x="176" y="100" fill="#152133">May 31, 2027</text>
+<rect x="16" y="124" width="24" height="14" rx="7" fill="#ffffff" stroke="#d6d3cc"/><circle cx="23" cy="131" r="5" fill="#d6d3cc"/>
+<text x="48" y="135" fill="#152133">Month to month</text>
+<text x="16" y="164" fill="#7a5a12" text-decoration="underline">Moved in on a different day</text>
+</g>
+<text x="16" y="196" font-size="10.5" fill="#424e61">Same as A, plus a link that opens a Moves in</text>
+<text x="16" y="210" font-size="10.5" fill="#424e61">field. One more control for a rare case.</text>
+</g>
+
+<g transform="translate(32 360)">
+<text x="0" y="12" font-size="12" font-weight="600" fill="#152133">At each size</text>
+<g font-size="11" fill="#424e61">
+<text x="0" y="36">Laptop 1280 and tablet 768: Starts and Ends side by side, as drawn.</text>
+<text x="0" y="56">Phone 375: Starts and Ends stack, full width, as the form does today. Nothing else drops.</text>
+<text x="0" y="80">The upcoming-lease case still works: a lease starting Jul 1 reads "Moves in Jul 1" on the property page and task page, from the saved move-in.</text>
+</g>
+</g>
+</svg>

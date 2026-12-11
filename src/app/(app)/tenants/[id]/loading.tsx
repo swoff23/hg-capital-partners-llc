@@ -7,8 +7,8 @@ import { cn } from "@/lib/utils";
 /** The rail's facts on every lease, and the widths their values land in. */
 const FIELDS = [
   { label: "Property", chip: "w-28" },
-  { label: "Moved in", chip: "w-24" },
-  { label: "Moves out", chip: "w-24" },
+  { label: "Lease", chip: "w-36" },
+  { label: "Tenant since", chip: "w-16" },
   { label: "Rent", chip: "w-16" },
   { label: "Tenant pays", chip: "w-16" },
   { label: "Deposit", chip: "w-16" },

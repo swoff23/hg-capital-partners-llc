@@ -30,7 +30,7 @@ export default async function LeasePage({ params }: { params: Promise<{ id: stri
   const today = todayYmdEastern();
   const data = await leasePage(id, today);
   if (!data) notFound();
-  const { lease, status, home, now, others } = data;
+  const { lease, status, home, now, atUnit } = data;
   // Missing info (docs/specs/missing-info.md): this lease's required blanks, and its end once the notice window opens.
   const [missing, propertyLive] = await Promise.all([
     leaseMissingInfo(lease.id, lease.propertyId, today),
@@ -111,10 +111,12 @@ export default async function LeasePage({ params }: { params: Promise<{ id: stri
         unitLabel: lease.unitLabel,
         movesIn: toYmd(lease.movesIn),
         movesOut: toYmd(lease.movesOut),
+        firstStart: toYmd(lease.terms.at(-1)?.startsOn),
         deposit: lease.deposit ? String(Number(lease.deposit)) : "",
         term: now
           ? {
               id: now.term.id,
+              startsOn: toYmd(now.term.startsOn)!,
               rent: String(Number(now.term.rent)),
               subsidy: now.term.subsidy ? String(Number(now.term.subsidy)) : "",
               subsidyFrom: now.term.subsidyFrom ?? "",
@@ -124,7 +126,7 @@ export default async function LeasePage({ params }: { params: Promise<{ id: stri
             }
           : null,
       }}
-      earlier={others}
+      atUnit={atUnit}
     />
   );
 }

@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="560" viewBox="0 0 1180 560" font-family="Geist, -apple-system, system-ui, sans-serif">
+<title>Others at this unit after a decade: three ways to keep the list short while showing who came before and after</title>
+<rect width="1180" height="560" fill="#ffffff"/>
+<text x="32" y="36" font-size="15" font-weight="600" fill="#152133">Others at this unit, ten years in</text>
+<text x="32" y="56" font-size="11" fill="#5b6576">Viewing Dana Lee's lease (Jun 2019 to Aug 2021) on a unit that has had 12 households. Lists are newest first.</text>
+
+<!-- A -->
+<g transform="translate(32 80)">
+<text x="0" y="12" font-size="12" font-weight="600" fill="#152133">A. Neighbors in order, this lease marked</text>
+<rect x="0" y="22" width="360" height="300" rx="12" fill="#ffffff" stroke="#c9a24a" stroke-width="1.5"/>
+<rect x="258" y="34" width="86" height="18" rx="9" fill="#f3e6c4"/>
+<text x="301" y="47" font-size="9.5" font-weight="600" text-anchor="middle" fill="#7a5a12">Recommended</text>
+<text x="16" y="50" font-size="13" font-weight="600" fill="#152133">At this unit</text>
+<g font-size="11">
+<line x1="16" y1="64" x2="344" y2="64" stroke="#e7e5e0"/>
+<text x="16" y="86" fill="#152133">Sam Ortiz <tspan fill="#5b6576">· Sep 2021 to Jul 2024</tspan></text>
+<line x1="16" y1="100" x2="344" y2="100" stroke="#e7e5e0"/>
+<rect x="10" y="104" width="340" height="30" rx="6" fill="#f4f3ef"/>
+<text x="16" y="123" fill="#5b6576">Dana Lee · Jun 2019 to Aug 2021 · <tspan font-weight="600" fill="#152133">This lease</tspan></text>
+<line x1="16" y1="138" x2="344" y2="138" stroke="#e7e5e0"/>
+<text x="16" y="160" fill="#152133">Ana Ruiz <tspan fill="#5b6576">· Mar 2017 to May 2019</tspan></text>
+<line x1="16" y1="174" x2="344" y2="174" stroke="#e7e5e0"/>
+<text x="16" y="198" fill="#424e61">Show all 12</text>
+</g>
+<text x="16" y="236" font-size="10.5" fill="#424e61">The household right after and right before,</text>
+<text x="16" y="250" font-size="10.5" fill="#424e61">with this one between them. Show all opens</text>
+<text x="16" y="264" font-size="10.5" fill="#424e61">the full list in the same order, this lease</text>
+<text x="16" y="278" font-size="10.5" fill="#424e61">still marked. Always three rows or fewer.</text>
+</g>
+
+<!-- B -->
+<g transform="translate(410 80)">
+<text x="0" y="12" font-size="12" font-weight="600" fill="#152133">B. Before and after, by name</text>
+<rect x="0" y="22" width="360" height="300" rx="12" fill="#ffffff" stroke="#e7e5e0"/>
+<g font-size="11">
+<text x="16" y="50" font-size="9.5" font-weight="600" fill="#8a8f99" letter-spacing="0.5">NEXT</text>
+<text x="16" y="70" fill="#152133">Sam Ortiz <tspan fill="#5b6576">· Sep 2021 to Jul 2024</tspan></text>
+<line x1="16" y1="84" x2="344" y2="84" stroke="#e7e5e0"/>
+<text x="16" y="106" font-size="9.5" font-weight="600" fill="#8a8f99" letter-spacing="0.5">BEFORE</text>
+<text x="16" y="126" fill="#152133">Ana Ruiz <tspan fill="#5b6576">· Mar 2017 to May 2019</tspan></text>
+<line x1="16" y1="140" x2="344" y2="140" stroke="#e7e5e0"/>
+<text x="16" y="164" fill="#424e61">All 12 on the property page</text>
+</g>
+<text x="16" y="204" font-size="10.5" fill="#424e61">Two labeled rows. The full history lives on</text>
+<text x="16" y="218" font-size="10.5" fill="#424e61">the property page's Past tenants. One more</text>
+<text x="16" y="232" font-size="10.5" fill="#424e61">trip to see the whole run.</text>
+</g>
+
+<!-- C -->
+<g transform="translate(788 80)">
+<text x="0" y="12" font-size="12" font-weight="600" fill="#152133">C. Folded, like the property page</text>
+<rect x="0" y="22" width="360" height="300" rx="12" fill="#ffffff" stroke="#e7e5e0"/>
+<g font-size="11">
+<text x="16" y="56" fill="#424e61">Others at this unit (11)  ⌄</text>
+</g>
+<text x="16" y="96" font-size="10.5" fill="#424e61">The same flat list as today, closed until</text>
+<text x="16" y="110" font-size="10.5" fill="#424e61">tapped, as Past tenants is on the property</text>
+<text x="16" y="124" font-size="10.5" fill="#424e61">page. Short, but before and after take a</text>
+<text x="16" y="138" font-size="10.5" fill="#424e61">tap, and once open it's all 11 at once.</text>
+</g>
+
+<g transform="translate(32 430)">
+<text x="0" y="12" font-size="12" font-weight="600" fill="#152133">At each size</text>
+<g font-size="11" fill="#424e61">
+<text x="0" y="36">Laptop 1280 and tablet 768: one line per household, as drawn.</text>
+<text x="0" y="56">Phone 375: names on the first line, dates under them, as Past tenants reads on the property page. Rent drops, as it does today.</text>
+<text x="0" y="76">A unit with one or two other households shows them all, with no Show all. A unit with none shows no section.</text>
+</g>
+</g>
+</svg>

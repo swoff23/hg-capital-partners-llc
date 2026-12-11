@@ -94,7 +94,7 @@ async function assertNoOverlap(
   where: { propertyId: string; unitId: string | null; excludeId?: string },
   stay: { movesIn: Ymd | null; movesOut: Ymd | null },
   unitLabel: string | null,
-  field: "movesIn" | "movesOut",
+  field: "movesIn" | "movesOut" | "startsOn",
 ): Promise<void> {
   const others = await tx.lease.findMany({
     where: { propertyId: where.propertyId, unitId: where.unitId, ...(where.excludeId ? { id: { not: where.excludeId } } : {}) },
@@ -143,6 +143,8 @@ type ReadLease = {
   ids: string[];
   people: (TenantData | string)[];
   dates: { movesIn: Ymd | null; movesOut: Ymd | null };
+  /** Where a move-in refusal shows: Starts when the move-in came from the first term. */
+  movesInField: "movesIn" | "startsOn";
   deposit: string | null;
   term: TermData | null;
   primary: number;
@@ -154,17 +156,21 @@ function readNewLease(input: NewLease): ReadLease {
   const ids = input.tenants.flatMap((t) => ("tenantId" in t ? [t.tenantId] : []));
   if (new Set(ids).size !== ids.length) fail({ tenants: "Each person goes on the lease once." });
   const people = readNewTenants(input.tenants);
-  const stay = readStay({ movesIn: input.movesIn ?? "", movesOut: input.movesOut ?? "" });
-  if (!stay.ok) fail(stay.problems);
-  const deposit = readDeposit(input.deposit);
-  if (!deposit.ok) fail(deposit.problems);
   const term = input.term ? readTerm(input.term) : null;
   if (term && !term.ok) fail(term.problems);
+  // No move-in given: they move in the day the first term starts (docs/specs/lease-dates.md D2).
+  const movesIn = input.movesIn || (term?.ok ? term.data.startsOn : "");
+  const stay = readStay({ movesIn, movesOut: input.movesOut ?? "" });
+  const movesInField = input.movesIn ? "movesIn" : "startsOn";
+  if (!stay.ok) fail(movesInField === "startsOn" && stay.problems.movesIn ? { startsOn: stay.problems.movesIn } : stay.problems);
+  const deposit = readDeposit(input.deposit);
+  if (!deposit.ok) fail(deposit.problems);
   const primary = Math.min(Math.max(input.primary ?? 0, 0), people.length - 1);
   return {
     ids,
     people,
     dates: { movesIn: stay.data.movesIn ?? null, movesOut: stay.data.movesOut ?? null },
+    movesInField,
     deposit: deposit.data.deposit,
     term: term?.ok ? term.data : null,
     primary,
@@ -173,7 +179,7 @@ function readNewLease(input: NewLease): ReadLease {
 
 async function insertLease(tx: Tx, input: NewLease, r: ReadLease, by: By): Promise<{ id: string }> {
   const unit = await resolveUnit(tx, input.propertyId, input.unitId);
-  await assertNoOverlap(tx, { propertyId: input.propertyId, unitId: unit.unitId }, r.dates, unit.unitLabel, "movesIn");
+  await assertNoOverlap(tx, { propertyId: input.propertyId, unitId: unit.unitId }, r.dates, unit.unitLabel, r.movesInField);
   if (r.ids.length) {
     const found = await tx.tenant.count({ where: { id: { in: r.ids } } });
     if (found !== r.ids.length) fail({ tenants: "Someone on this lease is no longer in the app. Add them again." });
@@ -354,7 +360,26 @@ export async function patchTerm(db: Db, termId: string, patch: Partial<Record<st
     const others = await tx.leaseTerm.findMany({ where: { leaseId: term.leaseId, id: { not: termId } }, select: { startsOn: true, endsOn: true } });
     if (overlappingTerms([...others, { startsOn: r.data.startsOn, endsOn: r.data.endsOn }])) fail({ [("startsOn" in patch ? "startsOn" : "endsOn")]: TERMS_OVERLAP });
     await tx.leaseTerm.update({ where: { id: termId }, data: termColumns(r.data) });
+    await moveInWithFirstTerm(tx, term.leaseId, toYmd(term.startsOn), r.data.startsOn, others);
   });
+}
+
+/**
+ * The first term's start moved: a move-in on its old day moves with it, through the stay rules (overlap, after
+ * move-out), and a refusal shows on Starts. A move-in on another day, or a later term, stays put
+ * (docs/specs/lease-dates.md, call 5).
+ */
+async function moveInWithFirstTerm(tx: Tx, leaseId: string, was: Ymd | null, now: Ymd, others: readonly { startsOn: Date }[]): Promise<void> {
+  if (!was || was === now) return;
+  if (others.some((o) => (toYmd(o.startsOn) ?? "") < now || (toYmd(o.startsOn) ?? "") < was)) return;
+  const lease = await tx.lease.findUnique({ where: { id: leaseId }, select: { movesIn: true } });
+  if (toYmd(lease?.movesIn) !== was) return;
+  try {
+    await patchLeaseIn(tx, leaseId, { movesIn: now });
+  } catch (err) {
+    if (err instanceof FieldError) fail({ startsOn: err.message });
+    throw err;
+  }
 }
 
 /**
