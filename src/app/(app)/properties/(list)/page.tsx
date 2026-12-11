@@ -13,6 +13,8 @@ import { cn, toMoneyNumber } from "@/lib/utils";
 import { isSold } from "@/lib/properties/figures";
 import { PortfolioCapexForecastCard } from "../../portfolio-capex";
 import { PortfolioStrip } from "../portfolio-strip";
+import { PortfolioEquityCard } from "../portfolio-equity";
+import { todayYmdEastern } from "@/lib/dates";
 import { PropertyFilters } from "../filters";
 import {
   DEFAULT_PROPERTY_SORT,
@@ -245,6 +247,12 @@ export default async function PropertiesPage({ searchParams }: PageProps<"/prope
             className="mt-8 pointer-coarse:mt-6"
             properties={capexProperties}
             rules={capexRules}
+          />
+
+          <PortfolioEquityCard
+            className="mt-8 pointer-coarse:mt-6"
+            properties={live.filter((p) => !isSold(p.status) && (Number(p.currentLoan ?? 0) > 0 || p.loanMaturityDate))}
+            today={todayYmdEastern()}
           />
         </>
       )}

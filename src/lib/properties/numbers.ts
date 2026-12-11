@@ -118,6 +118,7 @@ const LABELS: Record<string, string> = {
   sqft: "Square feet",
   beds: "Beds",
   baths: "Baths",
+  loanAmortMonths: "Amortization",
 };
 
 /**

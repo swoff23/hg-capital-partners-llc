@@ -212,6 +212,8 @@ model Property {
   loanPaymentMonthly  Decimal?  @db.Decimal(12, 2)
   loanOriginationDate DateTime?
   loanMaturityDate    DateTime? // balloon / maturity — load-bearing
+  // Months the loan amortizes over (360 for a 30-year loan). Blank means interest only. Drives the equity schedule (docs/specs/loan-equity.md).
+  loanAmortMonths     Int?
   loanEscrow          Boolean   @default(false)
 
   // Insurance — a lapse = lender force-places + technical default.

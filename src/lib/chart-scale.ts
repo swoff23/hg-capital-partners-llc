@@ -7,17 +7,25 @@
 /** A minus sign (U+2212), as Money uses. */
 const MINUS = "−";
 
+const STEPS = [1, 2, 2.5, 5, 10] as const;
+/**
+ * The equity chart's ladder (Connor, Dec 10: a $2M line over $1M of bars made
+ * no sense). Each step labels cleanly in tickLabel's one decimal ("$1.2M").
+ */
+export const FINE_STEPS = [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10] as const;
+
 /**
  * The top tick: the smallest of 1, 2, 2.5 or 5 times a power of ten at or
  * above `max`. 4,210 gives 5,000, 12,400 gives 20,000, 2,100 gives 2,500.
- * 0 for nothing above zero, so there's no tick to draw.
+ * 0 for nothing above zero, so there's no tick to draw. `steps` swaps in a
+ * finer ladder: FINE_STEPS takes 1,013,000 to 1.2M where the default gives 2M.
  */
-export function niceTop(max: number): number {
+export function niceTop(max: number, steps: readonly number[] = STEPS): number {
   if (!(max > 0) || !Number.isFinite(max)) return 0;
   let power = 10 ** Math.floor(Math.log10(max));
   // Float error can leave log10(1000) a hair under 3; step back down if so.
   if (power * 10 <= max) power *= 10;
-  for (const step of [1, 2, 2.5, 5, 10]) {
+  for (const step of steps) {
     const tick = step * power;
     if (tick >= max) return tick;
   }
