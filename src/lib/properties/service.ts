@@ -234,7 +234,8 @@ export async function patchProperty(
   for (const k of DATE_FIELDS) if (has(k)) data[k] = ymdToDate(s(k));
   if (has("loanEscrow")) data.loanEscrow = s("loanEscrow") === "yes";
   if (has("showOnMoveInForm")) data.showOnMoveInForm = s("showOnMoveInForm") === "yes";
-  for (const [k, limit] of [["sqft", SQFT_LIMIT], ["beds", ROOMS_LIMIT]] as const) {
+  // Amortization is picked from a list (edit-loan.tsx), so 600 months is room enough.
+  for (const [k, limit] of [["sqft", SQFT_LIMIT], ["beds", ROOMS_LIMIT], ["loanAmortMonths", 601]] as const) {
     if (!has(k)) continue;
     const r = readWholeNumber(patch[k], limit);
     if (r.ok) data[k] = r.value;

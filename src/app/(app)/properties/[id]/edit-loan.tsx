@@ -1,4 +1,5 @@
 "use client";
+import type { ReactNode } from "react";
 import { RailFold } from "@/components/rail-fold";
 import { Section } from "@/components/ui";
 import { shortAddress } from "@/lib/normalize";
@@ -24,7 +25,12 @@ export type EditableLoan = {
   loanEscrow: boolean;
   loanOriginationDate: string | null;
   loanMaturityDate: string | null;
+  /** Months as text ("360"); "" is interest only. */
+  loanAmortMonths: string | null;
 };
+
+/** The terms a loan amortizes over (docs/specs/loan-equity.md section 2); blank is interest only. */
+const AMORTIZATION = [180, 240, 300, 360].map((m) => ({ id: String(m), label: `${m / 12} years` }));
 
 /**
  * Loan (forms 4.2, 3.2 A): maturity first, since its reminder only exists
@@ -36,7 +42,7 @@ export type EditableLoan = {
  * question 3). The loan number is a code: one tap copies it, and the
  * section's ⋯ holds "Change loan number".
  */
-export function PropertyLoanSection({ loan: p }: { loan: EditableLoan }) {
+export function PropertyLoanSection({ loan: p, equity }: { loan: EditableLoan; equity?: ReactNode }) {
   const missing = useMissingFields();
   const context = `Loan · ${shortAddress(p.address) || p.address}`;
   const common = { id: p.id, context };
@@ -114,6 +120,22 @@ export function PropertyLoanSection({ loan: p }: { loan: EditableLoan }) {
             ),
           },
           {
+            key: "loanAmortMonths",
+            empty: false,
+            fold: true,
+            node: (
+              <PropertyFact
+                {...common}
+                field="loanAmortMonths"
+                label="Amortization"
+                kind="choice"
+                value={p.loanAmortMonths}
+                options={AMORTIZATION}
+                emptyLabel="Interest only"
+              />
+            ),
+          },
+          {
             key: "loanRate",
             empty: isBlank(p.loanRate),
             keep: true,
@@ -144,6 +166,7 @@ export function PropertyLoanSection({ loan: p }: { loan: EditableLoan }) {
           },
         ]}
       />
+      {equity}
     </Section>
   );
 }

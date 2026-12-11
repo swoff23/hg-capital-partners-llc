@@ -4,7 +4,7 @@ import { Radio, RadioGroup } from "react-aria-components";
 import { Card, CardBody, CardHeader } from "@/components/ui";
 import { Money } from "@/components/money";
 import { SegmentedControl } from "@/components/segmented-control";
-import { niceTop, tickLabel } from "@/lib/chart-scale";
+import { FINE_STEPS, niceTop, tickLabel } from "@/lib/chart-scale";
 import { fmtMonthYear, monthInitial, monthShort, monthToDateLabel, periodLabel } from "@/lib/quickbooks/period";
 import type { MonthPoint } from "@/lib/quickbooks/series";
 import { cn, fmtMoney } from "@/lib/utils";
@@ -37,7 +37,7 @@ const spoken = (cents: number) => {
 
 type SlotKind = "before-history" | "before-purchase" | "empty" | "running" | "month";
 
-const PLOT_HEIGHT = {
+export const PLOT_HEIGHT = {
   // 160px on the Overview, 128 below sm; 120 on the record, 96 below sm (ruling 2).
   overview: "h-40 max-sm:h-32",
   record: "h-30 max-sm:h-24",
@@ -142,17 +142,18 @@ export function MonthBars({ months, runningMonth, through, historyStart, purchas
           purchaseMonth={purchaseMonth ?? null}
         />
       ) : null}
-      <Plot
-        months={months}
-        kinds={kinds}
-        metric={metric}
+      <BarPlot
+        slots={months.map((m, i) => ({
+          key: m.periodMonth,
+          value: valueOf(m, metric) / 100,
+          style: kinds[i] === "running" ? "hollow" : kinds[i] === "month" ? "solid" : "none",
+          name: slotName(m, kinds[i], through, purchaseMonth ?? null),
+        }))}
         pick={pick}
         shown={shown}
         size={size}
-        through={through}
-        purchaseMonth={purchaseMonth ?? null}
         defaultIndex={defaultIndex}
-        hasLines={hasLines}
+        hasData={hasLines}
         groupLabel={`${name} by month, ${span}`}
         empty={synced ? `No QuickBooks lines for ${span}.` : "Lines show up after the first sync."}
         onPick={(i) => {
@@ -160,6 +161,7 @@ export function MonthBars({ months, runningMonth, through, historyStart, purchas
           setHover(null);
         }}
         onHover={setHover}
+        axis={(on) => <Axis months={months} shown={on} />}
       />
       <PrintTable months={months} kinds={kinds} />
     </>
@@ -245,45 +247,70 @@ function Readout({
   );
 }
 
-function Plot({
-  months,
-  kinds,
-  metric,
+/**
+ * One slot of a bar plot. `solid` is an actual (--chart-1), `hollow` the
+ * running period, `projected` a forecast drawn as --chart-ref (a dashed
+ * --input edge, no fill: docs/specs/loan-equity.md ruling R1), `none` a slot
+ * with nothing to draw. `name` is the slot's spoken sentence.
+ */
+export interface BarSlot {
+  key: string;
+  value: number;
+  style: "solid" | "hollow" | "projected" | "none";
+  name: string;
+}
+
+/**
+ * The plot the month chart and the year chart share: equal slots, ticks,
+ * the picked slot's band, pointer scrubbing and one radio group for the
+ * keyboard. The axis under it is the caller's, given the shown slot.
+ */
+export function BarPlot({
+  slots,
   pick,
   shown,
   size,
-  through,
-  purchaseMonth,
   defaultIndex,
-  hasLines,
+  hasData,
   groupLabel,
   empty,
   onPick,
   onHover,
+  axis,
+  mark = "band",
+  scale = "standard",
 }: {
-  months: MonthPoint[];
-  kinds: SlotKind[];
-  metric: Metric;
+  slots: BarSlot[];
   pick: number;
   shown: number;
-  size: "overview" | "record";
-  through: string | null;
-  purchaseMonth: string | null;
+  size: keyof typeof PLOT_HEIGHT;
   defaultIndex: number;
-  hasLines: boolean;
+  hasData: boolean;
   groupLabel: string;
   empty: string;
   onPick: (i: number) => void;
   onHover: (i: number | null) => void;
+  axis: (shown: number) => ReactNode;
+  /**
+   * How the picked slot shows: `band`, the month chart's full-height --muted
+   * band; `outline`, a box hugging the picked column only, for slots too
+   * narrow for a band to read as anything but a bar (the year chart's Full
+   * term; Connor, Dec 10, option B).
+   */
+  mark?: "band" | "outline";
+  /** The top tick's ladder: `fine` adds 1.2, 1.5, 3, 4, 6 and 8 (chart-scale.ts FINE_STEPS). */
+  scale?: "standard" | "fine";
 }) {
   const frame = useRef<HTMLDivElement>(null);
   const drag = useRef<{ id: number; x: number; scrubbing: boolean } | null>(null);
-  const drawn = (i: number) => kinds[i] === "month" || kinds[i] === "running";
+  const drawn = (i: number) => slots[i].style !== "none";
+  const hasLines = hasData;
 
-  // Ticks from the drawn columns: the top at or above the largest month, a bottom one only below zero.
-  const values = months.map((m, i) => (drawn(i) ? valueOf(m, metric) / 100 : 0));
-  const top = niceTop(Math.max(0, ...values));
-  const bottom = niceTop(Math.max(0, ...values.map((v) => -v)));
+  // Ticks from the drawn columns: the top at or above the largest slot, a bottom one only below zero.
+  const values = slots.map((s, i) => (drawn(i) ? s.value : 0));
+  const steps = scale === "fine" ? FINE_STEPS : undefined;
+  const top = niceTop(Math.max(0, ...values), steps);
+  const bottom = niceTop(Math.max(0, ...values.map((v) => -v)), steps);
   const range = top + bottom;
   // Where zero sits in the column area, from its top.
   const zero = range > 0 ? top / range : 1;
@@ -292,7 +319,7 @@ function Plot({
   const slotAt = (clientX: number) => {
     const r = frame.current?.getBoundingClientRect();
     if (!r || r.width === 0) return pick;
-    return Math.min(months.length - 1, Math.max(0, Math.floor(((clientX - r.left) / r.width) * months.length)));
+    return Math.min(slots.length - 1, Math.max(0, Math.floor(((clientX - r.left) / r.width) * slots.length)));
   };
 
   function onPointerDown(e: PointerEvent<HTMLDivElement>) {
@@ -331,7 +358,7 @@ function Plot({
   function onKeyDown(e: KeyboardEvent<HTMLDivElement>) {
     if (e.key === "Home" || e.key === "End") {
       e.preventDefault();
-      focusSlot(e.key === "Home" ? 0 : months.length - 1);
+      focusSlot(e.key === "Home" ? 0 : slots.length - 1);
     } else if (e.key === "Escape" && pick !== defaultIndex) {
       // One Esc, one layer: it only goes back to the default month, and lets an outer layer have it once there.
       e.stopPropagation();
@@ -355,10 +382,10 @@ function Plot({
         onPointerLeave={(e) => e.pointerType === "mouse" && onHover(null)}
       >
         {/* Under everything: the picked (or previewed) month's band, full plot height. */}
-        {hasLines && (
+        {hasLines && mark === "band" && (
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 flex">
-            {months.map((m, i) => (
-              <span key={m.periodMonth} className={cn("min-w-0 flex-1", i === shown && "bg-muted ring-1 ring-inset ring-input")} />
+            {slots.map((s, i) => (
+              <span key={s.key} className={cn("min-w-0 flex-1", i === shown && "bg-muted ring-1 ring-inset ring-input")} />
             ))}
           </div>
         )}
@@ -385,12 +412,11 @@ function Plot({
             onChange={(v) => onPick(Number(v))}
             className="absolute inset-0 flex"
           >
-            {months.map((m, i) => {
-              const v = valueOf(m, metric) / 100;
-              const kind = kinds[i];
+            {slots.map((s, i) => {
+              const v = s.value;
               return (
                 <Radio
-                  key={m.periodMonth}
+                  key={s.key}
                   value={String(i)}
                   className={cn(
                     // The plot takes the pointer; a slot only shows the pick and keyboard focus.
@@ -398,14 +424,15 @@ function Plot({
                     "data-focus-visible:z-10 data-focus-visible:ring-2 data-focus-visible:ring-inset data-focus-visible:ring-ring",
                   )}
                 >
-                  <span className="sr-only">{slotName(m, kind, through, purchaseMonth)}</span>
+                  <span className="sr-only">{s.name}</span>
                   {drawn(i) && v !== 0 && (
                     <span aria-hidden="true" className={columnArea}>
-                      {kind === "running" ? (
-                        <HollowColumn value={v} top={top} bottom={bottom} zero={zero} />
-                      ) : (
+                      {s.style === "solid" ? (
                         <Column value={v} top={top} bottom={bottom} zero={zero} />
+                      ) : (
+                        <HollowColumn value={v} top={top} bottom={bottom} zero={zero} projected={s.style === "projected"} />
                       )}
+                      {mark === "outline" && i === shown && <PickOutline value={v} top={top} bottom={bottom} zero={zero} />}
                     </span>
                   )}
                 </Radio>
@@ -418,8 +445,30 @@ function Plot({
           </p>
         )}
       </div>
-      <Axis months={months} shown={hasLines ? shown : -1} />
+      {axis(hasLines ? shown : -1)}
     </div>
+  );
+}
+
+/**
+ * The picked column's mark when slots are narrow: a 1.5px --foreground box
+ * 3px clear of the column on its three free sides, open at the baseline. Sized
+ * by height, like HollowColumn, so its edge never scales.
+ */
+function PickOutline({ value, top, bottom, zero }: { value: number; top: number; bottom: number; zero: number }) {
+  const up = value > 0;
+  const share = up ? (top > 0 ? value / top : 0) : bottom > 0 ? -value / bottom : 0;
+  const span = (up ? zero : 1 - zero) * share * 100;
+  return (
+    <span
+      className={cn("absolute inset-x-0 mx-auto block border-[1.5px] border-foreground", up ? "border-b-0" : "border-t-0")}
+      style={{
+        width: "calc(60% + 6px)",
+        maxWidth: "calc(1.5rem + 6px)",
+        height: `calc(${span}% + 3px)`,
+        ...(up ? { bottom: `${(1 - zero) * 100}%` } : { top: `${zero * 100}%` }),
+      }}
+    />
   );
 }
 
@@ -444,16 +493,20 @@ function Column({ value, top, bottom, zero }: { value: number; top: number; bott
 
 /**
  * The running month: a 1px --chart-1 edge on --background, never dashed (dashes
- * mean a reference) and never faded (a fade reads as dimming). Its height
+ * mean a reference) and never faded (a fade reads as dimming). A projected slot
+ * is the reference: --chart-ref's dashed 1.5px --input edge. Its height
  * changes directly, since scaling would thin its edge.
  */
-function HollowColumn({ value, top, bottom, zero }: { value: number; top: number; bottom: number; zero: number }) {
+function HollowColumn({ value, top, bottom, zero, projected = false }: { value: number; top: number; bottom: number; zero: number; projected?: boolean }) {
   const up = value > 0;
   const share = up ? (top > 0 ? value / top : 0) : bottom > 0 ? -value / bottom : 0;
   const height = `${share * (up ? zero : 1 - zero) * 100}%`;
   return (
     <span
-      className="absolute inset-x-0 mx-auto block w-3/5 max-w-6 border border-chart-1 bg-background transition-[height] duration-base ease-spring"
+      className={cn(
+        "absolute inset-x-0 mx-auto block w-3/5 max-w-6 bg-background transition-[height] duration-base ease-spring",
+        projected ? "border-[1.5px] border-dashed border-chart-ref" : "border border-chart-1",
+      )}
       style={up ? { bottom: `${(1 - zero) * 100}%`, height } : { top: `${zero * 100}%`, height }}
     />
   );

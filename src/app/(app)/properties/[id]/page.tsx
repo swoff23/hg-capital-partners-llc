@@ -26,6 +26,9 @@ import { setPropertyArchived } from "../actions";
 import { PropertyAddressField, PropertyDetailsSection, PropertyNotesSection } from "./edit-details";
 import { DocumentsSection, propertyDocuments } from "./documents-section";
 import { PropertyLoanSection } from "./edit-loan";
+import { LoanEquity } from "./loan-equity";
+import { propertySchedule } from "@/lib/loans/property-schedule";
+import { EQUITY_GROWTH_PCT } from "@/lib/loans/schedule";
 import { PropertyInsuranceSection } from "./edit-insurance";
 import { UnitsSection } from "./edit-units";
 import { TenantsSection } from "./tenants-section";
@@ -113,6 +116,8 @@ export default async function PropertyPage({ params }: PageProps<"/properties/[i
     getPropertyById(id).then((p) => (p ? propertyTenants(id, p.units, today) : null)),
   ]);
   if (!property) notFound();
+  // The equity chart's years (docs/specs/loan-equity.md).
+  const schedule = propertySchedule(property, EQUITY_GROWTH_PCT, today);
   const missing = ofPriority(missingInfo.gaps, "required");
   const missingUnits: Record<string, number> = {};
   for (const g of missing) if (g.section === "units" && g.unitId) missingUnits[g.unitId] = (missingUnits[g.unitId] ?? 0) + 1;
@@ -285,7 +290,16 @@ export default async function PropertyPage({ params }: PageProps<"/properties/[i
                 loanEscrow: property.loanEscrow,
                 loanOriginationDate: ymd(property.loanOriginationDate),
                 loanMaturityDate: ymd(property.loanMaturityDate),
+                loanAmortMonths: property.loanAmortMonths == null ? "" : String(property.loanAmortMonths),
               }}
+              equity={
+                schedule && property.loanMaturityDate ? (
+                  <LoanEquity
+                    schedule={schedule}
+                    maturity={ymd(property.loanMaturityDate)!}
+                  />
+                ) : undefined
+              }
             />
 
             <PropertyInsuranceSection

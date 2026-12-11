@@ -161,13 +161,23 @@ export function dayLabel(day: Ymd, today: Ymd): string {
   return fmtDay(day, { year: "auto", now: today });
 }
 
-/** "today" / "tomorrow" / "yesterday" / "3d ago" / "in 3d". "" for blank/invalid. */
+/**
+ * "today" / "tomorrow" / "yesterday" / "3d ago" / "in 3d", then whole years from
+ * a year out ("in 28 yrs", "2 yrs ago"), so a 30-year loan's maturity doesn't
+ * read "in 10460d" (Connor, Dec 11). "" for blank/invalid.
+ */
 export function relativeDays(v: Date | string | null | undefined, now: Now = new Date()): string {
   const days = daysUntil(v, now);
   if (days == null) return "";
   if (days === 0) return "today";
   if (days === 1) return "tomorrow";
   if (days === -1) return "yesterday";
+  // Whole years to the day: 365 days from Mar 1 is a year, 364 is not (a leap day falls in any four).
+  const years = Math.floor((Math.abs(days) + 0.5) / 365.25);
+  if (years >= 1) {
+    const span = `${years} ${years === 1 ? "yr" : "yrs"}`;
+    return days < 0 ? `${span} ago` : `in ${span}`;
+  }
   if (days < 0) return `${-days}d ago`;
   return `in ${days}d`;
 }

@@ -78,6 +78,10 @@ test("relativeDays", () => {
   assert.equal(relativeDays("2026-02-28", now), "yesterday");
   assert.equal(relativeDays("2026-02-20", now), "9d ago");
   assert.equal(relativeDays("2026-03-11", now), "in 10d");
+  assert.equal(relativeDays("2027-02-28", now), "in 364d");
+  assert.equal(relativeDays("2027-03-01", now), "in 1 yr");
+  assert.equal(relativeDays("2055-08-01", now), "in 29 yrs");
+  assert.equal(relativeDays("2024-02-01", now), "2 yrs ago");
   assert.equal(relativeDays(null, now), "");
 });
 

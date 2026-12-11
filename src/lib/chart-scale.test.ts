@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { capRows, niceTop, shareBase, shareLabel, tickLabel } from "./chart-scale";
+import { FINE_STEPS, capRows, niceTop, shareBase, shareLabel, tickLabel } from "./chart-scale";
 
 test("niceTop: 1, 2, 2.5 or 5 times a power of ten, at or above the largest value", () => {
   assert.equal(niceTop(4_210), 5_000);
@@ -66,4 +66,14 @@ test("shareBase: refunds stay out, so shares never add past 100%", () => {
   // Repairs against the net ($800) would read 125%; against the spend it reads 100%.
   const rows = [100_000, -20_000];
   assert.equal(shareLabel(100_000, shareBase(rows)), "100%");
+});
+
+test("niceTop: the fine ladder lands near the largest value", () => {
+  assert.equal(niceTop(1_013_323, FINE_STEPS), 1_200_000);
+  assert.equal(niceTop(282_857, FINE_STEPS), 300_000);
+  assert.equal(niceTop(112_227, FINE_STEPS), 120_000);
+  assert.equal(niceTop(1_000, FINE_STEPS), 1_000);
+  assert.equal(niceTop(9_100, FINE_STEPS), 10_000);
+  assert.equal(tickLabel(1_200_000), "$1.2M");
+  assert.equal(tickLabel(120_000), "$120k");
 });
