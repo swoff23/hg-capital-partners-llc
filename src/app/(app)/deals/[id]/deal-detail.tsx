@@ -1,16 +1,21 @@
 "use client";
 import { useOptimistic } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ExternalLink } from "lucide-react";
 import { InlineField, type InlineFieldProps } from "@/components/inline-field";
+import { Money } from "@/components/money";
 import { RailFact } from "@/components/rail";
 import { StatusMenu } from "@/components/status-menu";
-import { buttonClass, chromeIconClass } from "@/components/ui";
+import { buttonClass, chromeIconClass, textLinkClass } from "@/components/ui";
 import { useRun } from "@/components/use-run";
 import { DEAL_FIELD_LABEL, DEAL_PASS_REASONS, dealStageLabel } from "@/lib/config";
 import { dealPriceProblem, dealUnitsProblem } from "@/lib/deals/field-rules";
 import { withStageConflictLine } from "@/lib/deals/save-conflict";
 import { cn } from "@/lib/utils";
 import { saveDealFields } from "../actions";
+import { useClosedGate } from "../closed-gate";
+import { ensureSpecAction } from "./spec/actions";
 
 /**
  * The deal's editing pieces (forms 4.3), in its sheet (deal-sheet.tsx; there
@@ -153,14 +158,21 @@ export function DealPassReason({ id, value }: { id: string; value: string | null
  * The stage, as the menu every stage uses: its ring, its word and a chevron.
  * A pick shows at once and toasts with Undo; a refusal (someone moved it
  * first) says who, when and what the stage is now in the toast, and the menu
- * shows that stage, which the refused save's answer brings back.
+ * shows that stage, which the refused save's answer brings back. Closed asks
+ * for a spec first (useClosedGate). The deal sheet's Stage row and the Specs
+ * list's rows both use it.
  */
-export function DealStageRow({ id, status }: { id: string; status: string }) {
+export function DealStageMenu({ id, status, className, chevron }: { id: string; status: string; className?: string; chevron?: "always" | "hover" }) {
   const { run } = useRun();
   const [shown, setShown] = useOptimistic(status);
+  const gate = useClosedGate(id);
 
   function change(to: string) {
     if (to === status) return;
+    gate.guard(to, () => save(to));
+  }
+
+  function save(to: string) {
     run(() => saveDealFields(id, { status: to }, { status }).then((r) => withStageConflictLine(r)), {
       before: () => setShown(to),
       done: `${DEAL_FIELD_LABEL.status} set to ${dealStageLabel(to)}`,
@@ -170,9 +182,44 @@ export function DealStageRow({ id, status }: { id: string; status: string }) {
   }
 
   return (
+    <>
+      <StatusMenu kind="stage" value={shown} onChange={change} chevron={chevron} className={className} />
+      {gate.dialog}
+    </>
+  );
+}
+
+export function DealStageRow({ id, status }: { id: string; status: string }) {
+  return (
     <RailFact label={DEAL_FIELD_LABEL.status}>
       {/* Pulled out by the ghost button's 10px padding, so the ring lines up with the values under it. */}
-      <StatusMenu kind="stage" value={shown} onChange={change} className="-ml-2.5" />
+      <DealStageMenu id={id} status={status} className="-ml-2.5" />
+    </RailFact>
+  );
+}
+
+/**
+ * The deal's Spec row (docs/specs/deal-specs.md, section 6): the estimate and days with Open, or Add spec, which
+ * makes the spec and opens its page.
+ */
+export function DealSpecRow({ id, spec }: { id: string; spec: { estimate: number; days: number } | null }) {
+  const router = useRouter();
+  const { run } = useRun();
+  const href = `/deals/${id}/spec`;
+
+  function add() {
+    run(() => ensureSpecAction(id), { succeeded: () => router.push(href) });
+  }
+
+  return (
+    <RailFact label="Spec" empty="Add spec" onAdd={spec ? undefined : add}>
+      {/* The figures are the link: "Open" beside them wrapped to a second line in the sheet's narrow rail. */}
+      {spec && (
+        <Link href={href} className={cn(textLinkClass, "whitespace-nowrap")}>
+          <Money value={spec.estimate} />
+          {spec.days > 0 && ` · ${spec.days} ${spec.days === 1 ? "day" : "days"}`}
+        </Link>
+      )}
     </RailFact>
   );
 }

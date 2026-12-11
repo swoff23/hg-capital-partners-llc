@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 640" font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <rect width="1260" height="640" fill="#ffffff"/>
+  <text x="30" y="36" font-size="18" font-weight="bold" fill="#1f2328">Q4. What goes inside one category?</text>
+  <text x="30" y="58" fill="#57606a">152 Mang prices most categories once, prices Plumbing per line, and has two "Optional price" items counted in the $52,000.</text>
+
+  <!-- A -->
+  <rect x="30" y="80" width="390" height="530" rx="8" fill="#f6f8fa" stroke="#b08d3a" stroke-width="2"/>
+  <text x="46" y="106" font-size="15" font-weight="bold" fill="#1f2328">A. Work lines, price where it helps,</text>
+  <text x="46" y="124" font-size="15" font-weight="bold" fill="#1f2328">optional kept apart (recommended)</text>
+  <rect x="46" y="140" width="358" height="150" rx="4" fill="#fff" stroke="#d0d7de"/>
+  <text x="56" y="162" font-weight="bold" fill="#1f2328">Plumbing</text><text x="330" y="162" font-weight="bold" fill="#1f2328">$2,400</text>
+  <text x="62" y="186" fill="#1f2328">Run plumbing for new half bath</text><text x="330" y="186" fill="#57606a">$1,200</text>
+  <text x="62" y="210" fill="#1f2328">Install toilet, vanity, faucet</text><text x="330" y="210" fill="#57606a">$1,200</text>
+  <text x="62" y="234" fill="#1f2328">Hook up sink, dishwasher, stove</text>
+  <text x="62" y="270" fill="#57606a">+ Add a line</text>
+  <rect x="46" y="300" width="358" height="76" rx="4" fill="#fff" stroke="#d0d7de"/>
+  <text x="56" y="322" font-weight="bold" fill="#1f2328">Exterior</text><text x="330" y="322" font-weight="bold" fill="#1f2328">—</text>
+  <text x="62" y="346" fill="#1f2328">Staircase and small deck</text>
+  <rect x="226" y="334" width="62" height="18" rx="9" fill="#fff" stroke="#8c959f"/>
+  <text x="234" y="347" font-size="11" fill="#57606a">Optional</text>
+  <text x="330" y="346" fill="#57606a">$4,800</text>
+  <rect x="46" y="386" width="358" height="34" rx="4" fill="#fff" stroke="#d0d7de"/>
+  <text x="56" y="408" fill="#1f2328">Estimate $46,000  ·  Optional $6,000</text>
+  <text x="46" y="452" fill="#1f2328">A category is a list of work lines. Price</text>
+  <text x="46" y="472" fill="#1f2328">the category once, or price lines and it</text>
+  <text x="46" y="492" fill="#1f2328">adds them up. Optional lines carry their</text>
+  <text x="46" y="512" fill="#1f2328">own price and stay out of the estimate</text>
+  <text x="46" y="532" fill="#1f2328">until marked In.</text>
+  <text x="46" y="562" fill="#57606a">"By other" and "owner supplies" are</text>
+  <text x="46" y="580" fill="#57606a">just words on a line. Material counts go.</text>
+
+  <!-- B -->
+  <rect x="435" y="80" width="390" height="530" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="451" y="106" font-size="15" font-weight="bold" fill="#1f2328">B. Every line priced</text>
+  <rect x="451" y="140" width="358" height="150" rx="4" fill="#fff" stroke="#d0d7de"/>
+  <text x="461" y="162" font-weight="bold" fill="#1f2328">Framing &amp; Demolition</text><text x="735" y="162" font-weight="bold" fill="#1f2328">$3,000</text>
+  <text x="467" y="186" fill="#1f2328">Remove living room carpet</text><text x="735" y="186" fill="#57606a">$___</text>
+  <text x="467" y="210" fill="#1f2328">Remove crown (re-use)</text><text x="735" y="210" fill="#57606a">$___</text>
+  <text x="467" y="234" fill="#1f2328">Remove brick hearth</text><text x="735" y="234" fill="#57606a">$___</text>
+  <text x="467" y="258" fill="#8c959f">+ 7 more, each needs a price</text>
+  <text x="451" y="330" fill="#1f2328">The category is always the sum of its</text>
+  <text x="451" y="350" fill="#1f2328">lines.</text>
+  <text x="451" y="380" fill="#57606a">Most precise, but Pieter would split one</text>
+  <text x="451" y="398" fill="#57606a">bid into ten guesses. The sheet prices</text>
+  <text x="451" y="416" fill="#57606a">one line in most categories.</text>
+
+  <!-- C -->
+  <rect x="840" y="80" width="390" height="530" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="856" y="106" font-size="15" font-weight="bold" fill="#1f2328">C. Exactly the sheet</text>
+  <rect x="856" y="140" width="358" height="130" rx="4" fill="#fff" stroke="#d0d7de"/>
+  <text x="866" y="162" font-weight="bold" fill="#1f2328">Exterior</text><text x="1140" y="162" font-weight="bold" fill="#1f2328">$4,800</text>
+  <text x="872" y="186" fill="#1f2328">***Optional Price to build staircase</text>
+  <text x="872" y="206" fill="#1f2328">and small deck***</text>
+  <text x="866" y="244" fill="#57606a">Drywall board count  ___</text>
+  <text x="856" y="310" fill="#1f2328">One price per category, free text,</text>
+  <text x="856" y="330" fill="#1f2328">material count rows kept.</text>
+  <text x="856" y="360" fill="#57606a">Optional work hides in the total, so the</text>
+  <text x="856" y="378" fill="#57606a">$52,000 can't say what's committed.</text>
+</svg>

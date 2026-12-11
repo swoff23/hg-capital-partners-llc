@@ -4,7 +4,7 @@ import { DealRecordSheet } from "../../../deals/[id]/deal-record";
 /**
  * A deal's sheet over the page it was clicked on (a deals row, search, a
  * property's "From deal"): an intercepted soft navigation to `/deals/[id]`.
- * A reload or a pasted link gets `deals/[id]/page.tsx`, the list with the
+ * A reload or a pasted link gets `deals/[id]/(record)/page.tsx`, the list with the
  * same sheet open over it.
  */
 export default async function DealSheetRoute({ params }: PageProps<"/deals/[id]">) {

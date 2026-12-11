@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 600" font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <rect width="1260" height="600" fill="#ffffff"/>
+  <text x="30" y="36" font-size="18" font-weight="bold" fill="#1f2328">Q3. Pieter opens a new deal's spec. What's there to start?</text>
+  <text x="30" y="58" fill="#57606a">Today he copies the sheet, which brings the 22 categories from its Categories tab.</text>
+
+  <!-- A -->
+  <rect x="30" y="80" width="390" height="490" rx="8" fill="#f6f8fa" stroke="#b08d3a" stroke-width="2"/>
+  <text x="46" y="106" font-size="15" font-weight="bold" fill="#1f2328">A. The standard categories, empty</text>
+  <text x="46" y="124" font-size="15" font-weight="bold" fill="#1f2328">(recommended)</text>
+  <rect x="46" y="140" width="358" height="250" rx="4" fill="#fff" stroke="#d0d7de"/>
+  <text x="56" y="162" fill="#1f2328">Preparation</text><text x="340" y="162" fill="#8c959f">—</text>
+  <text x="56" y="186" fill="#1f2328">Framing &amp; Demolition</text><text x="340" y="186" fill="#8c959f">—</text>
+  <text x="56" y="210" fill="#1f2328">Windows</text><text x="340" y="210" fill="#8c959f">—</text>
+  <text x="56" y="234" fill="#1f2328">Exterior</text><text x="340" y="234" fill="#8c959f">—</text>
+  <text x="56" y="258" fill="#1f2328">Plumbing</text><text x="340" y="258" fill="#8c959f">—</text>
+  <text x="56" y="282" fill="#1f2328">HVAC</text><text x="340" y="282" fill="#8c959f">—</text>
+  <text x="56" y="306" fill="#1f2328">Electric</text><text x="340" y="306" fill="#8c959f">—</text>
+  <text x="56" y="330" fill="#8c959f">… 15 more, in the sheet's order</text>
+  <text x="56" y="370" fill="#57606a">+ Add a category</text>
+  <text x="46" y="424" fill="#1f2328">Same walk-through as the sheet: go</text>
+  <text x="46" y="444" fill="#1f2328">down the list, fill what the house needs.</text>
+  <text x="46" y="474" fill="#57606a">Categories left empty don't show once</text>
+  <text x="46" y="492" fill="#57606a">the spec is read, shared or sent to the</text>
+  <text x="46" y="510" fill="#57606a">rehab. One shared list; any partner can</text>
+  <text x="46" y="528" fill="#57606a">add to it.</text>
+
+  <!-- B -->
+  <rect x="435" y="80" width="390" height="490" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="451" y="106" font-size="15" font-weight="bold" fill="#1f2328">B. Copy a past spec</text>
+  <rect x="451" y="140" width="358" height="130" rx="4" fill="#fff" stroke="#d0d7de"/>
+  <text x="461" y="162" font-weight="bold" fill="#1f2328">Start from</text>
+  <rect x="461" y="174" width="338" height="28" rx="4" fill="#fff" stroke="#d0d7de"/>
+  <text x="471" y="193" fill="#57606a">Search deals with a spec…</text>
+  <text x="471" y="226" fill="#1f2328">415 Crescent Ave Lower</text>
+  <text x="471" y="250" fill="#1f2328">152 Mang · $52,000</text>
+  <text x="451" y="310" fill="#1f2328">Every category, work line and price</text>
+  <text x="451" y="330" fill="#1f2328">comes over, then he edits.</text>
+  <text x="451" y="360" fill="#57606a">Fast for a similar house, but the old</text>
+  <text x="451" y="378" fill="#57606a">house's work lines ride along until each</text>
+  <text x="451" y="396" fill="#57606a">one is caught and deleted.</text>
+
+  <!-- C -->
+  <rect x="840" y="80" width="390" height="490" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="856" y="106" font-size="15" font-weight="bold" fill="#1f2328">C. Blank</text>
+  <rect x="856" y="140" width="358" height="80" rx="4" fill="#fff" stroke="#d0d7de"/>
+  <text x="866" y="170" fill="#57606a">No categories yet</text>
+  <rect x="866" y="182" width="130" height="28" rx="6" fill="#fff" stroke="#57606a"/>
+  <text x="878" y="201" fill="#1f2328">Add a category</text>
+  <text x="856" y="260" fill="#1f2328">He adds each category as he walks</text>
+  <text x="856" y="280" fill="#1f2328">the house.</text>
+  <text x="856" y="310" fill="#57606a">Nothing reminds him of a trade he</text>
+  <text x="856" y="328" fill="#57606a">forgot, like Permit or Cleaning.</text>
+</svg>

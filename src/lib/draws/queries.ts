@@ -86,6 +86,7 @@ function toRecord(r: Raw): RehabRecord {
       name: l.name,
       original: num(l.original) ?? 0,
       changeOrder: num(l.changeOrder) ?? 0,
+      specSectionId: l.specSectionId,
     })),
     draws: r.draws.map((d) => ({
       id: d.id,

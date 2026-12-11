@@ -9,6 +9,7 @@ import { foldAccents } from "@/lib/search";
 export type CommandIcon =
   | "home"
   | "deals"
+  | "specs"
   | "portfolio"
   | "draws"
   | "financials"
@@ -38,6 +39,7 @@ export type Command = {
 export const GO_TO: readonly Command[] = [
   { id: "go-home", kind: "go", label: "Home", href: "/", icon: "home" },
   { id: "go-deals", kind: "go", label: "Deals", href: "/deals", icon: "deals" },
+  { id: "go-specs", kind: "go", label: "Specs", href: "/specs", icon: "specs" },
   { id: "go-portfolio", kind: "go", label: "Portfolio", href: "/properties", icon: "portfolio" },
   { id: "go-draws", kind: "go", label: "Draws", href: "/draws", icon: "draws" },
   { id: "go-tenants", kind: "go", label: "Tenants", href: "/tenants", icon: "tenants" },

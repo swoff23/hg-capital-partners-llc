@@ -15,6 +15,7 @@ import {
   Building2,
   ChartColumn,
   ClipboardList,
+  ClipboardPen,
   HandCoins,
   House,
   Plus,
@@ -972,6 +973,7 @@ function rowParts(row: SearchRowData, q: string, today: Ymd): RowParts {
 const COMMAND_ICON: Record<CommandIcon, LucideIcon> = {
   home: House,
   deals: TrendingUp,
+  specs: ClipboardPen,
   portfolio: Building2,
   draws: HandCoins,
   financials: ChartColumn,

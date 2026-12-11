@@ -89,9 +89,10 @@ export function readNumber(kind: NumberKind, raw: string, now: Date = new Date()
 }
 
 /**
- * How a number will save when that isn't what was typed, for the helper line
- * under a field while typing ("Saves as $425,000"). Null when the typed text
- * already reads that way, is blank, or doesn't read. With `allowText` (deal
+ * How a shorthand amount will save, for the helper line under a field while
+ * typing ("Saves as $425,000" for "425k"). Only a k or m earns the line: plain
+ * digits ("425000", "1842.5") already say the amount, so they show nothing
+ * (Connor, Dec 11). Null too when blank or it doesn't read. With `allowText` (deal
  * prices), text that isn't one number is kept as typed: "Kept as text, no
  * amount". Only money previews: a rate or a count reads as typed.
  */
@@ -101,10 +102,9 @@ export function savesAs(kind: NumberKind, raw: string, opts: { allowText?: boole
   const n = parseAmount(text);
   if (n === null) return opts.allowText ? "Kept as text, no amount" : null;
   if (kind !== "money") return null;
-  const shown = n.toLocaleString("en-US", { maximumFractionDigits: 2 });
-  // "425,000" and "$425,000" already read as the amount; "425000" and "425k" don't.
-  if (text.replace(/^\$\s*/, "") === shown) return null;
-  return `Saves as $${shown}`;
+  // "425k" and "1.2m" don't read as the amount; digits, commas and a $ do.
+  if (!/[km]/i.test(text)) return null;
+  return `Saves as $${n.toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
 }
 
 /** For a Prisma Decimal column: "425000.00", or null. */

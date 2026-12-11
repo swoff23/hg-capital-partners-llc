@@ -1,5 +1,5 @@
 import { LoadingScreen } from "@/components/skeleton";
-import { DealsListSkeleton } from "../(list)/loading";
+import { DealsListSkeleton } from "../../(list)/loading";
 
 /**
  * A deal loading on a full load (a reload, a pasted link): the deals list's

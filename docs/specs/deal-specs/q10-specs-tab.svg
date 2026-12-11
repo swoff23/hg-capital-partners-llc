@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="900" viewBox="0 0 1240 900" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#222">
+  <rect width="1240" height="900" fill="#fff"/>
+  <text x="30" y="36" font-size="18" font-weight="bold">Q10. A Specs tab in the sidebar: which specs does it list?</text>
+  <text x="30" y="58" fill="#666">Both options: Specs sits right under Deals. A row opens /deals/[id]/spec. Figures are made up.</text>
+
+  <!-- Option A -->
+  <text x="30" y="96" font-size="15" font-weight="bold">A. Being specced | Bought | All, opening on Being specced (recommended)</text>
+  <rect x="30" y="110" width="760" height="330" fill="none" stroke="#999"/>
+  <rect x="30" y="110" width="140" height="330" fill="#f4f4f2" stroke="#999"/>
+  <text x="50" y="140">Home</text>
+  <text x="50" y="166">Deals</text>
+  <rect x="40" y="176" width="120" height="24" rx="4" fill="#e2e2de"/>
+  <text x="50" y="193" font-weight="bold">Specs</text>
+  <text x="50" y="220">Portfolio</text>
+  <text x="50" y="246">Draws</text>
+  <text x="50" y="272" fill="#888">Tenants …</text>
+
+  <text x="190" y="146" font-size="18" font-weight="bold">Specs</text>
+  <rect x="190" y="160" width="270" height="28" rx="6" fill="#eee" stroke="#ccc"/>
+  <rect x="193" y="163" width="110" height="22" rx="4" fill="#fff" stroke="#bbb"/>
+  <text x="203" y="179">Being specced 4</text>
+  <text x="318" y="179" fill="#555">Bought 11</text>
+  <text x="403" y="179" fill="#555">All</text>
+
+  <g fill="#666" font-size="12">
+    <text x="190" y="216">Address</text><text x="430" y="216">Stage</text><text x="540" y="216">Estimate</text><text x="640" y="216">Days</text><text x="710" y="216">Updated</text>
+  </g>
+  <line x1="190" y1="224" x2="775" y2="224" stroke="#ccc"/>
+  <g>
+    <text x="190" y="248">88 Elm Street</text><text x="430" y="248">Offer made</text><text x="540" y="248">$46,000</text><text x="640" y="248">24</text><text x="710" y="248">Today</text>
+    <line x1="190" y1="258" x2="775" y2="258" stroke="#eee"/>
+    <text x="190" y="282">41 Cedar Avenue</text><text x="430" y="282">Under contract</text><text x="540" y="282">$31,500</text><text x="640" y="282">19</text><text x="710" y="282">Dec 9</text>
+    <line x1="190" y1="292" x2="775" y2="292" stroke="#eee"/>
+    <text x="190" y="316">17 Birch Place</text><text x="430" y="316">Medium</text><text x="540" y="316">$12,000</text><text x="640" y="316" fill="#999">—</text><text x="710" y="316">Dec 2</text>
+    <line x1="190" y1="326" x2="775" y2="326" stroke="#eee"/>
+    <text x="190" y="350">305 Oak Street</text><text x="430" y="350">To schedule</text><text x="540" y="350" fill="#999">$0</text><text x="640" y="350" fill="#999">—</text><text x="710" y="350">Nov 28</text>
+  </g>
+  <text x="190" y="390" fill="#666" font-size="12">Being specced: deals not Closed yet that have a spec. Bought: Closed, read-only specs. Newest change first.</text>
+  <text x="190" y="408" fill="#666" font-size="12">Laptop 1280 as drawn. Tablet 768: Updated drops. Stage uses the deal's own stage mark.</text>
+
+  <!-- phone -->
+  <rect x="830" y="110" width="200" height="330" rx="16" fill="none" stroke="#999"/>
+  <text x="850" y="142" font-size="16" font-weight="bold">Specs</text>
+  <rect x="850" y="154" width="160" height="24" rx="6" fill="#eee" stroke="#ccc"/>
+  <rect x="852" y="156" width="74" height="20" rx="4" fill="#fff" stroke="#bbb"/>
+  <text x="856" y="170" font-size="10">Being specced</text>
+  <text x="932" y="170" font-size="10" fill="#555">Bought</text>
+  <text x="978" y="170" font-size="10" fill="#555">All</text>
+  <text x="850" y="206">88 Elm Street</text>
+  <text x="850" y="222" fill="#666" font-size="11">Offer made · $46,000 · 24 days</text>
+  <line x1="850" y1="232" x2="1010" y2="232" stroke="#eee"/>
+  <text x="850" y="254">41 Cedar Avenue</text>
+  <text x="850" y="270" fill="#666" font-size="11">Under contract · $31,500 · 19 days</text>
+  <line x1="850" y1="280" x2="1010" y2="280" stroke="#eee"/>
+  <text x="850" y="302">17 Birch Place</text>
+  <text x="850" y="318" fill="#666" font-size="11">Medium · $12,000</text>
+  <text x="850" y="420" fill="#666" font-size="11">Phone 375: two lines a row;</text>
+  <text x="850" y="434" fill="#666" font-size="11">Updated drops.</text>
+
+  <!-- Option B -->
+  <text x="30" y="490" font-size="15" font-weight="bold">B. One list of every spec, bought ones marked</text>
+  <rect x="30" y="504" width="760" height="230" fill="none" stroke="#999"/>
+  <text x="50" y="540" font-size="18" font-weight="bold">Specs</text>
+  <g fill="#666" font-size="12">
+    <text x="50" y="572">Address</text><text x="300" y="572">Stage</text><text x="430" y="572">Estimate</text><text x="540" y="572">Days</text><text x="620" y="572">Updated</text>
+  </g>
+  <line x1="50" y1="580" x2="775" y2="580" stroke="#ccc"/>
+  <text x="50" y="604">88 Elm Street</text><text x="300" y="604">Offer made</text><text x="430" y="604">$46,000</text><text x="540" y="604">24</text><text x="620" y="604">Today</text>
+  <line x1="50" y1="614" x2="775" y2="614" stroke="#eee"/>
+  <text x="50" y="638">9 Maple Court</text><text x="300" y="638">Closed</text><text x="430" y="638">$58,200</text><text x="540" y="638">31</text><text x="620" y="638">Dec 10</text>
+  <line x1="50" y1="648" x2="775" y2="648" stroke="#eee"/>
+  <text x="50" y="672">41 Cedar Avenue</text><text x="300" y="672">Under contract</text><text x="430" y="672">$31,500</text><text x="540" y="672">19</text><text x="620" y="672">Dec 9</text>
+  <text x="50" y="712" fill="#666" font-size="12">Simpler, but bought specs pile up over time and push the live ones down.</text>
+
+  <text x="30" y="790" font-size="13" fill="#444">Taken as defaults either way: Specs goes right under Deals with a clipboard icon; a deal with no spec doesn't show (Add spec stays on the deal);</text>
+  <text x="30" y="810" font-size="13" fill="#444">a row opens the spec page, whose back link then returns to Specs.</text>
+</svg>

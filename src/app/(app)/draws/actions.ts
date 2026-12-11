@@ -7,6 +7,7 @@ import { todayYmdEastern } from "@/lib/dates";
 import { NUMBER_MESSAGE, parseAmount, readNumber } from "@/lib/money";
 import { withResult } from "@/lib/server-action";
 import * as draws from "@/lib/draws/service";
+import * as specs from "@/lib/specs/service";
 import { WorksheetError, readWorksheet, type WorksheetRead } from "@/lib/draws/worksheet";
 
 /**
@@ -162,6 +163,14 @@ export async function importWorksheetAction(
     const map = z.record(z.string().max(40), unitValue).parse(units);
     const picks = Object.fromEntries(Object.entries(map).map(([label, v]) => [label, unitPick(v)]));
     return draws.importWorksheet(id.parse(rehabId), worksheetRead.parse(read), picks);
+  });
+}
+
+/** Start from the spec (docs/specs/deal-specs.md, S2): an empty budget's lines from a deal's spec. */
+export async function startFromSpecAction(rehabId: string, specId: string): Promise<ActionResult<{ lines: number }>> {
+  return withResult("startFromSpec", async () => {
+    await requireUser();
+    return specs.startRehabFromSpec(id.parse(rehabId), id.parse(specId));
   });
 }
 

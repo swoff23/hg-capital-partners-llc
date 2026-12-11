@@ -15,7 +15,8 @@ import { parseAmount } from "@/lib/money";
 import { deleteDrawAction, sendDraftAction, setDraftAmountAction, startDraftAction, unsendDrawAction } from "../actions";
 import { fmtCents, optionalAmountText } from "../format";
 import { DraftSheet } from "./draft-sheet";
-import { LineSheet } from "./line-sheet";
+import { LineSheet, type WorkLines } from "./line-sheet";
+import type { SpecChoice } from "./start-from-spec";
 import { WorksheetUpload } from "./worksheet-upload";
 
 /** The sheet on screen: a phone's draw-amount sheet, a line to edit, or a new line (with the unit it starts in). */
@@ -48,6 +49,8 @@ export function BudgetSection({
   lender,
   today,
   done,
+  specs = [],
+  work = {},
 }: {
   rehabId: string;
   /** The holdback as entered, or null; the worksheet upload compares its own with it. */
@@ -63,6 +66,10 @@ export function BudgetSection({
   ready: number;
   today: Ymd;
   done: boolean;
+  /** The specs an empty budget can start from. */
+  specs?: SpecChoice[];
+  /** Each spec-started line's category work list, by the line's `specSectionId`. */
+  work?: WorkLines;
 }) {
   const [open, setOpen] = useState<Open | null>(null);
   const start = useRun();
@@ -90,7 +97,7 @@ export function BudgetSection({
         done ? (
           <p className="py-3 text-meta text-muted-foreground">No budget lines.</p>
         ) : (
-          <WorksheetUpload rehabId={rehabId} holdback={holdback} units={units} onAdd={() => setOpen({ add: true, unit: "" })} />
+          <WorksheetUpload rehabId={rehabId} holdback={holdback} units={units} specs={specs} onAdd={() => setOpen({ add: true, unit: "" })} />
         )
       ) : (
         <Table>
@@ -154,6 +161,7 @@ export function BudgetSection({
           units={units}
           draws={draws}
           line={open.line}
+          work={open.line.specSectionId ? work[open.line.specSectionId] : undefined}
           isOpen
           onOpenChange={(o) => !o && setOpen(null)}
         />

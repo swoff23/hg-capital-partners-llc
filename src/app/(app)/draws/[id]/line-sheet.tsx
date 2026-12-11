@@ -13,6 +13,9 @@ import { amountText, fmtCents, optionalAmountText } from "../format";
 /** The current pick of a line that only has a worksheet's own words for its unit. */
 const WORKSHEET = "__worksheet__";
 
+/** A spec category's work lines, by `specSectionId` (docs/specs/deal-specs.md): what a line started from the spec lists. */
+export type WorkLines = Record<string, { id: string; text: string; optional: boolean }[]>;
+
 type Form = { name: string; unit: string; original: string; changeOrder: string };
 
 function startingForm(line: LineFigures | null, units: UnitOption[], unit: string): Form {
@@ -35,6 +38,7 @@ export function LineSheet({
   units,
   draws,
   line,
+  work,
   unit = "",
   isOpen,
   onOpenChange,
@@ -46,6 +50,8 @@ export function LineSheet({
   draws: DrawIn[];
   /** The line to edit, or null to add one. */
   line: LineFigures | null;
+  /** The work lines of the spec category this line started from, read-only. */
+  work?: WorkLines[string];
   /** The unit (a picker value) a new line starts in. */
   unit?: string;
   isOpen: boolean;
@@ -169,6 +175,19 @@ export function LineSheet({
           {(p) => <NumberInput kind="money" {...p} value={form.changeOrder} onChange={(changeOrder) => set({ changeOrder })} />}
         </FormField>
       </FieldRow>
+      {line && work && work.length > 0 && (
+        <div>
+          <p className="mb-1 text-meta font-medium text-fg-2">Work</p>
+          <ul className="space-y-0.5 text-body text-foreground">
+            {work.map((w) => (
+              <li key={w.id}>
+                {w.text}
+                {w.optional && <span className="text-muted-foreground"> · Optional</span>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       {line && (
         <div>
           <p className="mb-1 text-meta font-medium text-fg-2">Draws</p>

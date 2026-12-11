@@ -295,6 +295,17 @@ async function main() {
   console.log(`\nNot placed: ${flagged.length}`);
   for (const f of flagged) console.log(`  ? ${f}`);
 
+  // The app refuses Closed on a deal with no spec (docs/specs/deal-specs.md), but this script writes with prisma
+  // directly and skips that check. It writes the stage as the sheet has it; this only lists who it moves to Closed
+  // with nothing to freeze, so someone can add a spec.
+  const closing = [...updates.values()].filter((u) => u.set.status === "CLOSED!");
+  const withSpec = new Set(
+    (await prisma.spec.findMany({ where: { dealId: { in: closing.map((u) => u.dealId) } }, select: { dealId: true } })).map((x) => x.dealId),
+  );
+  const noSpec = [...closing.filter((u) => !withSpec.has(u.dealId)).map((u) => u.address), ...creates.filter((c) => c.deal.status === "CLOSED!").map((c) => c.deal.address)];
+  console.log(`\nMoved to Closed with no spec: ${noSpec.length}`);
+  for (const a of noSpec) console.log(`  ! ${a}`);
+
   fs.mkdirSync(PRIVATE_DIR, { recursive: true });
   fs.writeFileSync(path.join(PRIVATE_DIR, "deals-refresh-plan.json"), JSON.stringify({ creates, updates: [...updates.values()], conflicts, flagged }, null, 2));
 

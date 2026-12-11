@@ -729,6 +729,22 @@ export function Td({ className, numeric, ...props }: React.ComponentProps<"td"> 
  */
 export const rowFill = "[clip-path:inset(0_round_var(--radius-md))]";
 
+/**
+ * A row of words edited in place (a task's checklist item, a spec's work line), hovered as a page table's row is:
+ * one --radius-md fill under the whole row, reaching 12px past its content on both sides while the content stays on
+ * the column's edge. It holds while the row's menu is open and drops while its words are being typed in. A mouse
+ * only; touch has no hover. Its ⋯ takes --accent on the fill (hover inside a raised layer).
+ */
+export const editRowClass =
+  "-mx-3 rounded-md px-3 transition-colors pointer-fine:not-has-[input:focus,textarea:focus]:hover:bg-muted pointer-fine:has-[[aria-expanded=true]]:bg-muted";
+
+/**
+ * An InlineField inside an `editRowClass` row: its own fill gives way to the row's, so a hover draws one fill, not one
+ * inside another, and it drops the 8px it reaches past its text for that fill, so its focus ring stays clear of the
+ * controls beside it. The text cursor still says a click edits it.
+ */
+export const editRowWordsClass = "mx-0 px-0 pointer-fine:hover:bg-transparent";
+
 /* ---------------- Statement rules (section 3) ----------------
    A table on a finance screen is a `bleed` table, so the h1, the header and
    column one share an edge. A grand total (portfolio NOI, the rent roll

@@ -4,6 +4,7 @@ import { requireUser } from "@/lib/auth";
 import { fmtDay, todayYmdEastern } from "@/lib/dates";
 import { drawAmount, lineFigures, openDraft, rehabFigures, unitGroups } from "@/lib/draws/figures";
 import { getRehab, rehabPropertyOptions } from "@/lib/draws/queries";
+import { specLinesForSection, specsForRehab } from "@/lib/specs/queries";
 import { recordMetadata } from "@/lib/record-metadata";
 import { shortAddress } from "@/lib/normalize";
 import { stageText } from "../format";
@@ -26,8 +27,15 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 export default async function RehabPage({ params }: { params: Promise<{ id: string }> }) {
   await requireUser();
   const { id } = await params;
-  const [rehab, options] = await Promise.all([load(id), rehabPropertyOptions()]);
+  const [rehab, options, specChoices] = await Promise.all([load(id), rehabPropertyOptions(), specsForRehab(id)]);
   if (!rehab) notFound();
+  // Lines started from a spec list their category's work in their sheet (docs/specs/deal-specs.md).
+  const sectionIds = [...new Set(rehab.lines.flatMap((l) => (l.specSectionId ? [l.specSectionId] : [])))];
+  const work = Object.fromEntries(
+    await Promise.all(
+      sectionIds.map(async (sid) => [sid, (await specLinesForSection(sid)).map(({ id, text, optional }) => ({ id, text, optional }))] as const),
+    ),
+  );
   const today = todayYmdEastern();
 
   const lines = lineFigures(rehab.lines, rehab.draws);
@@ -64,7 +72,7 @@ export default async function RehabPage({ params }: { params: Promise<{ id: stri
       }
       draws={<DrawsSection rows={rows} lines={rehab.lines} today={today} done={rehab.doneAt !== null} />}
     >
-      <BudgetSection rehabId={rehab.id} holdback={rehab.holdback} units={rehab.units} groups={unitGroups(lines)} draws={rehab.draws} draft={draft ? { id: draft.id, number: draft.number } : null} ready={fig.ready} lender={rehab.lender} today={today} done={rehab.doneAt !== null} />
+      <BudgetSection rehabId={rehab.id} holdback={rehab.holdback} units={rehab.units} groups={unitGroups(lines)} draws={rehab.draws} draft={draft ? { id: draft.id, number: draft.number } : null} ready={fig.ready} lender={rehab.lender} today={today} done={rehab.doneAt !== null} specs={specChoices.map(({ specId, address }) => ({ specId, address }))} work={work} />
     </RehabView>
   );
 }

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 560" font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <rect width="1260" height="560" fill="#ffffff"/>
+  <text x="30" y="36" font-size="18" font-weight="bold" fill="#1f2328">Q9. Where do the timeline's rows come from?</text>
+  <text x="30" y="58" fill="#57606a">152 Mang's Reno Timeline has 15 rows: most are categories (Demo, Plumbing, Paint), a few aren't (Tenant Acquisition, Curb Cut, Driveway).</text>
+
+  <!-- A -->
+  <rect x="30" y="80" width="390" height="450" rx="8" fill="#f6f8fa" stroke="#b08d3a" stroke-width="2"/>
+  <text x="46" y="106" font-size="15" font-weight="bold" fill="#1f2328">A. Filled categories, plus extras</text>
+  <text x="46" y="124" font-size="15" font-weight="bold" fill="#1f2328">(recommended)</text>
+  <rect x="46" y="140" width="358" height="200" rx="4" fill="#fff" stroke="#d0d7de"/>
+  <text x="56" y="162" fill="#1f2328">Framing &amp; Demolition</text><text x="250" y="162" fill="#57606a">Zach</text>
+  <text x="56" y="186" fill="#1f2328">Plumbing</text><text x="250" y="186" fill="#57606a">Felipe</text>
+  <text x="56" y="210" fill="#1f2328">Electric</text><text x="250" y="210" fill="#57606a">Felipe</text>
+  <text x="56" y="234" fill="#8c959f">… every category with something in it</text>
+  <line x1="56" y1="248" x2="394" y2="248" stroke="#eaeef2"/>
+  <text x="56" y="270" fill="#1f2328">Tenant acquisition</text><text x="250" y="270" fill="#57606a">Pieter</text>
+  <text x="56" y="294" fill="#1f2328">Curb cut</text><text x="250" y="294" fill="#57606a">Felipe</text>
+  <text x="56" y="322" fill="#57606a">+ Add a row</text>
+  <text x="46" y="376" fill="#1f2328">A category gets a row as soon as it has a</text>
+  <text x="46" y="396" fill="#1f2328">price or a line; emptying it removes the row.</text>
+  <text x="46" y="416" fill="#1f2328">Extra rows are typed. Who is the same picker</text>
+  <text x="46" y="436" fill="#1f2328">tasks use: a contractor or a partner.</text>
+
+  <!-- B -->
+  <rect x="435" y="80" width="390" height="450" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="451" y="106" font-size="15" font-weight="bold" fill="#1f2328">B. Rows typed on their own</text>
+  <rect x="451" y="140" width="358" height="120" rx="4" fill="#fff" stroke="#d0d7de"/>
+  <text x="461" y="166" fill="#57606a">No rows yet</text>
+  <text x="461" y="196" fill="#57606a">+ Add a row</text>
+  <text x="451" y="300" fill="#1f2328">Like the sheet: the timeline doesn't know</text>
+  <text x="451" y="320" fill="#1f2328">the scope. Freest, but every category is</text>
+  <text x="451" y="340" fill="#1f2328">typed twice and can be missed.</text>
+
+  <!-- C -->
+  <rect x="840" y="80" width="390" height="450" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="856" y="106" font-size="15" font-weight="bold" fill="#1f2328">C. Categories only</text>
+  <rect x="856" y="140" width="358" height="120" rx="4" fill="#fff" stroke="#d0d7de"/>
+  <text x="866" y="162" fill="#1f2328">Framing &amp; Demolition</text>
+  <text x="866" y="186" fill="#1f2328">Plumbing</text>
+  <text x="866" y="210" fill="#8c959f">…</text>
+  <text x="856" y="300" fill="#1f2328">One row per filled category, nothing else.</text>
+  <text x="856" y="330" fill="#57606a">Tenant acquisition and curb cut have</text>
+  <text x="856" y="348" fill="#57606a">no place unless they become categories.</text>
+</svg>

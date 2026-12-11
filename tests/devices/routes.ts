@@ -21,6 +21,13 @@ export const TODO_FIXTURE_MARK = "To do fixture for npm run test:devices.";
 export const SAMPLE_PARAMS: Record<string, FindRow> = {
   "contractors/[id]": (db) => db.contact.findFirst({ select: { id: true }, orderBy: { createdAt: "asc" } }),
   "deals/[id]": (db) => db.deal.findFirst({ select: { id: true }, orderBy: { createdAt: "asc" } }),
+  // A deal's spec filled in (docs/specs/deal-specs.md): setup.ts seeds one when the local DB has none.
+  "deals/[id]#spec": (db) => db.deal.findFirst({ where: { spec: { isNot: null } }, select: { id: true }, orderBy: { createdAt: "asc" } }),
+  // The contractor's scope link: a spec whose link is on. Its token stands in for an id.
+  "s/[token]": async (db) => {
+    const s = await db.spec.findFirst({ where: { linkToken: { not: null }, linkOffAt: null }, select: { linkToken: true }, orderBy: { createdAt: "asc" } });
+    return s?.linkToken ? { id: s.linkToken } : null;
+  },
   // A rehab (docs/specs/rehab-draws.md): an open one, the first made. setup.ts seeds one when the local DB has none.
   "draws/[id]": (db) => db.rehab.findFirst({ where: { doneAt: null }, select: { id: true }, orderBy: { createdAt: "asc" } }),
   // An invoice (docs/contractor-invoices-plan.md): one that is To review and flagged a Possible duplicate when there is
@@ -196,6 +203,8 @@ const EXTRA_PAGES: Route[] = [
   { pattern: "/p/jobs/[id]#crew", params: ["jobs/[id]#todo"], session: "portal-crew-link" },
   // Sign in from a job email's link: Welcome back, the email known, and Email me a sign-in link.
   { pattern: "/login#welcome-back", params: [], session: "portal-email-link" },
+  // A deal's spec with categories priced and a timeline; the route's own sample may have no spec yet (Add spec).
+  { pattern: "/deals/[id]/spec#spec", params: ["deals/[id]#spec"], session: "staff" },
 ];
 
 export function listRoutes(): Route[] {

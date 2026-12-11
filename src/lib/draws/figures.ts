@@ -45,6 +45,8 @@ export interface LineIn {
   name: string;
   original: number;
   changeOrder: number;
+  /** The spec category this line started from (docs/specs/deal-specs.md), so its sheet lists the work. */
+  specSectionId?: string | null;
 }
 
 export interface DrawIn {

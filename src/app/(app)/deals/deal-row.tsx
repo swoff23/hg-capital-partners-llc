@@ -12,6 +12,7 @@ import { callAction } from "@/lib/action-result";
 import { dealStageLabel } from "@/lib/config";
 import { cn } from "@/lib/utils";
 import { patchDeal } from "./actions";
+import { useClosedGate } from "./closed-gate";
 import { COLUMN_DROP } from "./columns";
 
 export type DealRow = {
@@ -67,9 +68,11 @@ export function DealListRow({ deal }: { deal: DealRow }) {
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const href = `/deals/${deal.id}`;
 
-  /** A pick from the menu. Picking the stage it already has changes nothing. */
+  const gate = useClosedGate(deal.id);
+
+  /** A pick from the menu. Picking the stage it already has changes nothing; Closed asks for a spec first. */
   function change(to: string) {
-    if (to !== stage) move(to, stage);
+    if (to !== stage) gate.guard(to, () => move(to, stage));
   }
 
   /** The save, and the toast whose Undo is the same move the other way (so it never reads a stale `stage`). */
@@ -141,6 +144,7 @@ export function DealListRow({ deal }: { deal: DealRow }) {
         {/* The only control in the row, above the row's link. Touch shows the stage and the row opens the deal. */}
         <div className="relative z-10 min-w-0 pointer-coarse:hidden">
           <StatusMenu kind="stage" value={stage} onChange={change} chevron="hover" />
+          {gate.dialog}
         </div>
         <DealStage stage={stage} label={dealStageLabel(stage)} className="hidden text-meta pointer-coarse:inline-flex pointer-coarse:pl-2.5" />
       </RowCell>

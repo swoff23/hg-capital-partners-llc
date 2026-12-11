@@ -3,8 +3,8 @@ import { cookies } from "next/headers";
 import type { Metadata } from "next";
 import { LIST_COOKIES, cleanQuery, listHref } from "@/lib/list-memory";
 import { recordMetadata } from "@/lib/record-metadata";
-import DealsPage from "../(list)/page";
-import { DealRecordSheet, loadDeal } from "./deal-record";
+import DealsPage from "../../(list)/page";
+import { DealRecordSheet, loadDeal } from "../deal-record";
 
 /** The tab names the deal (record-title.ts), so tabs and history can be told apart. */
 export async function generateMetadata({ params }: PageProps<"/deals/[id]">): Promise<Metadata> {

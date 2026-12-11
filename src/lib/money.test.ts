@@ -145,12 +145,13 @@ test("readNumber decimal: baths are 1, 1.5, 2.5", () => {
   assert.deepEqual(readNumber("decimal", "one and a half", NOW), { ok: false, message: "Enter a number, like 1.5." });
 });
 
-test("savesAs: money shows how it will save when that differs from what was typed", () => {
+test("savesAs: only a k or m shorthand shows how it will save", () => {
   assert.equal(savesAs("money", "425k"), "Saves as $425,000");
-  assert.equal(savesAs("money", "425000"), "Saves as $425,000");
+  assert.equal(savesAs("money", "10K"), "Saves as $10,000");
   assert.equal(savesAs("money", "1.2m"), "Saves as $1,200,000");
-  assert.equal(savesAs("money", "1842.5"), "Saves as $1,842.5");
-  // Already reads that way, blank, or not a number: no preview.
+  // Plain digits already say the amount (Connor, Dec 11); blank or not a number has none.
+  assert.equal(savesAs("money", "425000"), null);
+  assert.equal(savesAs("money", "1842.5"), null);
   assert.equal(savesAs("money", "425,000"), null);
   assert.equal(savesAs("money", "$425,000"), null);
   assert.equal(savesAs("money", ""), null);

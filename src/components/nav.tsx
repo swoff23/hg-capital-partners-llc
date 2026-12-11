@@ -4,6 +4,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import {
   Building2,
   ChartColumn,
+  ClipboardPen,
   HandCoins,
   House,
   ReceiptText,
@@ -20,10 +21,14 @@ import { TOUCH_HEIGHT, chromeIconClass } from "@/components/ui";
 import type { ListKey } from "@/lib/list-memory";
 import { cn } from "@/lib/utils";
 
+/** A deal's spec page, /deals/<id>/spec. */
+const SPEC_PAGE = /^\/deals\/[^/]+\/spec$/;
+
 /** `list` marks the sections that remember their filters: the link carries the query the list was left in. */
 const LINKS: { href: string; label: string; icon: LucideIcon; list?: ListKey }[] = [
   { href: "/", label: "Home", icon: House },
   { href: "/deals", label: "Deals", icon: TrendingUp, list: "deals" },
+  { href: "/specs", label: "Specs", icon: ClipboardPen },
   { href: "/properties", label: "Portfolio", icon: Building2, list: "properties" },
   { href: "/draws", label: "Draws", icon: HandCoins },
   { href: "/tenants", label: "Tenants", icon: Users, list: "tenants" },
@@ -56,7 +61,9 @@ export function SideNav({
   return (
     <nav aria-label="Sections" className="flex flex-col gap-0.5">
       {LINKS.map(({ href, label, icon: Icon, list }) => {
-        const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
+        // A deal's spec page lives under /deals but belongs to Specs (docs/specs/deal-specs.md, Q10).
+        const onSpec = SPEC_PAGE.test(pathname);
+        const active = href === "/" ? pathname === "/" : href === "/specs" ? pathname.startsWith(href) || onSpec : pathname.startsWith(href) && !(href === "/deals" && onSpec);
         return (
           <LeaveLink
             key={href}

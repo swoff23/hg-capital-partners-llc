@@ -42,6 +42,7 @@ import { PropertyMoreMenu } from "./property-more-menu";
 import { PropertyPhoto } from "./property-photo";
 import { PropertyTasksSection, type PropertyTask } from "./property-tasks";
 import { PropertyRehabSection } from "./property-rehab";
+import { PropertySpecSection } from "./property-spec";
 import { FillOnArrival, PropertyMissingLine } from "./missing-line";
 import { FindOnArrival } from "./find-on-arrival";
 import { PropertyMissingProvider } from "./missing-context";
@@ -220,6 +221,9 @@ export default async function PropertyPage({ params }: PageProps<"/properties/[i
 
             {/* A rehab's draws (docs/specs/rehab-draws.md, L3): only while one is open, or the property is Rehabbing with none. */}
             <PropertyRehabSection propertyId={property.id} status={property.status} />
+
+            {/* The spec of the deal it came from (docs/specs/deal-specs.md): after Rehab while one shows, else after Tasks. */}
+            <PropertySpecSection propertyId={property.id} />
 
             <UnitsSection
               propertyId={property.id}

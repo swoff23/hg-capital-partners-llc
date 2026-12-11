@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 600" font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <rect width="1260" height="600" fill="#ffffff"/>
+  <text x="30" y="36" font-size="18" font-weight="bold" fill="#1f2328">Q2. When the deal closes, what happens to its spec?</text>
+  <text x="30" y="58" fill="#57606a">Deal 152 Mang has its spec. It moves to Closed and becomes the property 152 Mang.</text>
+
+  <!-- A -->
+  <rect x="30" y="80" width="390" height="490" rx="8" fill="#f6f8fa" stroke="#b08d3a" stroke-width="2"/>
+  <text x="46" y="106" font-size="15" font-weight="bold" fill="#1f2328">A. Follows to the property, seeds</text>
+  <text x="46" y="124" font-size="15" font-weight="bold" fill="#1f2328">the rehab budget (recommended)</text>
+  <text x="46" y="150" fill="#57606a">Property 152 Mang</text>
+  <rect x="46" y="160" width="358" height="70" rx="4" fill="#fff" stroke="#d0d7de"/>
+  <text x="56" y="180" font-weight="bold" fill="#1f2328">Spec</text>
+  <text x="56" y="200" fill="#57606a">14 categories · Estimate $52,000</text>
+  <text x="56" y="220" fill="#1f2328" text-decoration="underline">Open spec</text>
+  <rect x="46" y="240" width="358" height="104" rx="4" fill="#fff" stroke="#d0d7de"/>
+  <text x="56" y="260" font-weight="bold" fill="#1f2328">New rehab › Budget is empty</text>
+  <rect x="56" y="272" width="150" height="28" rx="6" fill="#fff" stroke="#57606a"/>
+  <text x="68" y="291" fill="#1f2328">Start from the spec</text>
+  <rect x="214" y="272" width="180" height="28" rx="6" fill="#fff" stroke="#d0d7de"/>
+  <text x="224" y="291" fill="#57606a">Upload lender worksheet</text>
+  <text x="56" y="326" fill="#57606a">Add a line</text>
+  <text x="46" y="380" fill="#1f2328">The spec stays the scope record on the</text>
+  <text x="46" y="400" fill="#1f2328">property. Starting the rehab from it makes</text>
+  <text x="46" y="420" fill="#1f2328">one budget line per category, priced at its</text>
+  <text x="46" y="440" fill="#1f2328">estimate, with its work list on the line.</text>
+  <text x="46" y="470" fill="#57606a">When the lender's worksheet splits it</text>
+  <text x="46" y="488" fill="#57606a">differently, the upload still wins.</text>
+
+  <!-- B -->
+  <rect x="435" y="80" width="390" height="490" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="451" y="106" font-size="15" font-weight="bold" fill="#1f2328">B. Becomes the rehab on its own</text>
+  <text x="451" y="150" fill="#57606a">Deal moved to Closed</text>
+  <rect x="451" y="160" width="358" height="34" rx="4" fill="#fff" stroke="#d0d7de"/>
+  <text x="461" y="182" fill="#1f2328">Rehab 152 Mang made from the spec</text>
+  <rect x="451" y="204" width="358" height="80" rx="4" fill="#fff" stroke="#d0d7de"/>
+  <text x="461" y="224" font-weight="bold" fill="#1f2328">Budget</text>
+  <text x="461" y="244" fill="#57606a">Framing &amp; Demolition   $3,000</text>
+  <text x="461" y="264" fill="#57606a">Plumbing   $2,400 …</text>
+  <text x="451" y="320" fill="#1f2328">No extra step: Closed makes the rehab.</text>
+  <text x="451" y="350" fill="#57606a">A rehab today needs a lender and holdback,</text>
+  <text x="451" y="368" fill="#57606a">so a cash deal would get a rehab with</text>
+  <text x="451" y="386" fill="#57606a">nothing to draw. A lender worksheet that</text>
+  <text x="451" y="404" fill="#57606a">splits lines differently has to replace it.</text>
+
+  <!-- C -->
+  <rect x="840" y="80" width="390" height="490" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="856" y="106" font-size="15" font-weight="bold" fill="#1f2328">C. Stays on the deal</text>
+  <text x="856" y="150" fill="#57606a">Property 152 Mang</text>
+  <rect x="856" y="160" width="358" height="34" rx="4" fill="#fff" stroke="#d0d7de"/>
+  <text x="866" y="182" fill="#57606a">From deal 152 Mang · </text>
+  <text x="1012" y="182" fill="#1f2328" text-decoration="underline">Spec</text>
+  <text x="856" y="230" fill="#1f2328">The spec is a buying record only. The</text>
+  <text x="856" y="250" fill="#1f2328">property page links back to it.</text>
+  <text x="856" y="280" fill="#57606a">The rehab budget is typed or uploaded</text>
+  <text x="856" y="298" fill="#57606a">from scratch, as today.</text>
+</svg>

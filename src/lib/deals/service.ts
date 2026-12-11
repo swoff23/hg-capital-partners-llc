@@ -12,6 +12,7 @@ import { setDealArchived } from "@/lib/archive";
 import { logError } from "@/lib/log";
 import { recordDealChanges, recordDealCreated } from "./log";
 import { CLOSED_STAGE, linkClosedDeal } from "./property-link";
+import { NO_SPEC_YET, canClose, setFrozen } from "@/lib/specs/core";
 import { dealConflict, dealPatchData, guardedDealFields, refreshOnConflict, staleDealFields, type DealPatch } from "./edits";
 
 export type { DealPatch } from "./edits";
@@ -47,6 +48,8 @@ const stamp = (a: Actor) => ({ updatedByUserId: a.id });
 function revalidateDeal(id: string): void {
   revalidatePath("/deals");
   revalidatePath(`/deals/${id}`);
+  revalidatePath(`/deals/${id}/spec`);
+  revalidatePath("/specs");
   revalidatePath("/");
 }
 
@@ -85,6 +88,8 @@ export async function createDeal(
 ): Promise<{ deal: Deal; duplicateOf?: undefined } | { deal?: undefined; duplicateOf: Deal }> {
   const duplicateOf = await findDuplicateDeal(input.address);
   if (duplicateOf) return { duplicateOf };
+  // A new deal has no spec yet, so it can't start Closed (docs/specs/deal-specs.md S1).
+  if (input.status === CLOSED_STAGE) throw new FieldError({ status: NO_SPEC_YET });
 
   const deal = await prisma.deal.create({
     data: {
@@ -132,6 +137,11 @@ async function writeDealPatch(id: string, patch: DealPatch, actor: Actor, expect
     if (duplicateOf) throw new FieldError({ address: duplicateSentence("deal", splitAddress(duplicateOf.address).street, duplicateOf.archivedAt !== null) });
   }
 
+  // No deal is bought without a spec (docs/specs/deal-specs.md S1): Closed waits for one with an estimate.
+  const closing = data.status === CLOSED_STAGE && before.status !== CLOSED_STAGE;
+  const reopening = typeof data.status === "string" && data.status !== CLOSED_STAGE && before.status === CLOSED_STAGE;
+  if (closing && !(await canClose(prisma, id))) throw new FieldError({ status: NO_SPEC_YET });
+
   const guarded = guardedDealFields(patch, expected);
   if (guarded.length > 0) {
     const stale = staleDealFields(before, patch, expected);
@@ -147,6 +157,8 @@ async function writeDealPatch(id: string, patch: DealPatch, actor: Actor, expect
   }
   await recordDealChanges(id, actor, before, data);
   if (data.status === CLOSED_STAGE && before.status !== CLOSED_STAGE) await linkToProperty(id, actor);
+  // The spec is the buying record once the deal is Closed (S7); a mis-click back out of Closed opens it again.
+  if (closing || reopening) await setFrozen(prisma, id, closing);
   revalidateDeal(id);
 }
 

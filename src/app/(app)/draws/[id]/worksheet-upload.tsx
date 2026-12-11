@@ -9,6 +9,7 @@ import type { UnitOption } from "@/lib/draws/queries";
 import type { WorksheetRead } from "@/lib/draws/worksheet";
 import { cn } from "@/lib/utils";
 import { importWorksheetAction, readWorksheetAction } from "../actions";
+import { StartFromSpec, type SpecChoice } from "./start-from-spec";
 
 const MAX_BYTES = 1024 * 1024;
 const TOO_BIG = "That file is over 1 MB. Upload the worksheet Vontive sent.";
@@ -25,12 +26,15 @@ export function WorksheetUpload({
   rehabId,
   holdback,
   units,
+  specs = [],
   onAdd,
 }: {
   rehabId: string;
   /** The rehab's holdback as entered, or null when none is (then the worksheet's comes in). */
   holdback: number | null;
   units: UnitOption[];
+  /** The specs the budget can start from (docs/specs/deal-specs.md); the button shows only when there are any. */
+  specs?: SpecChoice[];
   onAdd: () => void;
 }) {
   const input = useRef<HTMLInputElement>(null);
@@ -162,6 +166,7 @@ export function WorksheetUpload({
         <Button variant="primary" pending={reading.pending} onClick={() => input.current?.click()}>
           Upload Vontive&apos;s worksheet
         </Button>
+        {specs.length > 0 && <StartFromSpec rehabId={rehabId} specs={specs} />}
         <Button variant="secondary" disabled={reading.pending} onClick={onAdd}>
           Add a line
         </Button>

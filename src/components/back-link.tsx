@@ -80,12 +80,13 @@ export function BackLink({
       className={cn(
         iconOnly
           ? cn(buttonClass({ variant: "ghost", icon: true }), "h-11 w-11 print:hidden")
-          : "inline-flex items-center gap-1 text-meta font-medium text-fg-2 hover:text-foreground hover:underline pointer-coarse:min-h-11 print:hidden",
+          : "inline-flex max-w-full min-w-0 items-center gap-1 text-meta font-medium text-fg-2 hover:text-foreground hover:underline pointer-coarse:min-h-11 print:hidden",
         className,
       )}
     >
       <ArrowLeft className={iconOnly ? "size-5" : "h-3.5 w-3.5 shrink-0"} aria-hidden="true" />
-      {!iconOnly && label}
+      {/* A long label (a deal's full street) ends in an ellipsis on one line rather than wrapping. */}
+      {!iconOnly && <span className="min-w-0 truncate">{label}</span>}
     </button>
   );
 }

@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 700" font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <rect width="1260" height="700" fill="#ffffff"/>
+  <text x="30" y="36" font-size="18" font-weight="bold" fill="#1f2328">Q7. Once we own it, how does the timeline track real work?</text>
+  <text x="30" y="58" fill="#57606a">The sheet colors each bar Planned or Delayed by hand. Tasks already carry who, a start date, a due date and Done.</text>
+
+  <!-- A -->
+  <rect x="30" y="80" width="390" height="590" rx="8" fill="#f6f8fa" stroke="#b08d3a" stroke-width="2"/>
+  <text x="46" y="106" font-size="15" font-weight="bold" fill="#1f2328">A. Rows become tasks (recommended)</text>
+  <rect x="46" y="122" width="358" height="92" rx="4" fill="#fff" stroke="#d0d7de"/>
+  <text x="56" y="142" font-weight="bold" fill="#1f2328">Tasks · Drafts from the 152 Mang plan</text>
+  <text x="56" y="164" fill="#1f2328">Framing &amp; Demo · Zach · Jan 5–9</text>
+  <rect x="340" y="152" width="50" height="20" rx="4" fill="#fff" stroke="#57606a"/><text x="352" y="166" fill="#1f2328">Add</text>
+  <text x="56" y="190" fill="#1f2328">Plumbing · Felipe · Jan 12–15</text>
+  <rect x="340" y="178" width="50" height="20" rx="4" fill="#fff" stroke="#57606a"/><text x="352" y="192" fill="#1f2328">Add</text>
+  <rect x="46" y="226" width="358" height="150" rx="4" fill="#fff" stroke="#d0d7de"/>
+  <text x="56" y="246" font-weight="bold" fill="#1f2328">Timeline on the property</text>
+  <rect x="60" y="260" width="100" height="14" rx="4" fill="none" stroke="#8c959f" stroke-dasharray="3 2"/>
+  <rect x="60" y="260" width="100" height="14" rx="4" fill="#c9b27a"/>
+  <text x="170" y="272" font-size="11" fill="#57606a">Done</text>
+  <rect x="160" y="290" width="80" height="14" rx="4" fill="none" stroke="#8c959f" stroke-dasharray="3 2"/>
+  <rect x="160" y="290" width="120" height="14" rx="4" fill="#d4a72c"/>
+  <text x="288" y="302" font-size="11" fill="#9a6700">3 days late</text>
+  <rect x="240" y="320" width="80" height="14" rx="4" fill="none" stroke="#8c959f" stroke-dasharray="3 2"/>
+  <rect x="280" y="320" width="80" height="14" rx="4" fill="#eaeef2"/>
+  <text x="56" y="360" font-size="11" fill="#57606a">dashed = the plan at purchase</text>
+  <text x="46" y="410" fill="#1f2328">At purchase each row lands in Tasks as a</text>
+  <text x="46" y="430" fill="#1f2328">draft with its contractor and dates. No one</text>
+  <text x="46" y="450" fill="#1f2328">is emailed until Pieter taps Add.</text>
+  <text x="46" y="480" fill="#1f2328">The chart reads the tasks: a task past its</text>
+  <text x="46" y="500" fill="#1f2328">due and not Done runs long and says how</text>
+  <text x="46" y="520" fill="#1f2328">late; the rows after it slide. The plan stays</text>
+  <text x="46" y="540" fill="#1f2328">behind as a dashed outline.</text>
+  <text x="46" y="574" fill="#57606a">Nobody colors Delayed by hand.</text>
+
+  <!-- B -->
+  <rect x="435" y="80" width="390" height="590" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="451" y="106" font-size="15" font-weight="bold" fill="#1f2328">B. Plan only, dragged by hand</text>
+  <rect x="451" y="122" width="358" height="120" rx="4" fill="#fff" stroke="#d0d7de"/>
+  <rect x="465" y="140" width="100" height="14" rx="4" fill="none" stroke="#8c959f" stroke-dasharray="3 2"/>
+  <rect x="465" y="140" width="100" height="14" rx="4" fill="#c9b27a"/>
+  <rect x="565" y="170" width="80" height="14" rx="4" fill="none" stroke="#8c959f" stroke-dasharray="3 2"/>
+  <rect x="585" y="170" width="80" height="14" rx="4" fill="#c9b27a"/>
+  <rect x="645" y="200" width="80" height="14" rx="4" fill="none" stroke="#8c959f" stroke-dasharray="3 2"/>
+  <rect x="665" y="200" width="80" height="14" rx="4" fill="#c9b27a"/>
+  <text x="451" y="282" fill="#1f2328">The timeline stays its own plan. When</text>
+  <text x="451" y="302" fill="#1f2328">something slips Pieter drags the bar;</text>
+  <text x="451" y="322" fill="#1f2328">the purchase-day plan shows dashed.</text>
+  <text x="451" y="352" fill="#57606a">Separate from tasks, so it's only as</text>
+  <text x="451" y="370" fill="#57606a">current as his last drag, and the same</text>
+  <text x="451" y="388" fill="#57606a">work is tracked in two places.</text>
+
+  <!-- C -->
+  <rect x="840" y="80" width="390" height="590" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="856" y="106" font-size="15" font-weight="bold" fill="#1f2328">C. A buying record only</text>
+  <rect x="856" y="122" width="358" height="80" rx="4" fill="#fff" stroke="#d0d7de"/>
+  <text x="866" y="146" fill="#57606a">Timeline · planned before purchase</text>
+  <text x="866" y="170" fill="#57606a">Read only</text>
+  <text x="856" y="242" fill="#1f2328">The plan is frozen at purchase. Work is</text>
+  <text x="856" y="262" fill="#1f2328">tracked in Tasks as today.</text>
+  <text x="856" y="292" fill="#57606a">No answer to "are we on schedule?"</text>
+</svg>

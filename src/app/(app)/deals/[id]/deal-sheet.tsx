@@ -11,7 +11,7 @@ import { DealAddress } from "./deal-detail";
  * A row (or search, or any link in the app) opens it at the deal's own URL
  * over the page it was opened from, through the `@modal` slot's
  * intercepting route; a reload, a pasted link or ⌘-click loads the list
- * with it open (deals/[id]/page.tsx). The header is the deal's own: its
+ * with it open (deals/[id]/(record)/page.tsx). The header is the deal's own: its
  * address, edited in place, and the ⋯ menu with Copy link and Archive. The
  * facts sit in a 256px column that stays put while Activity scrolls beside
  * it, so the notes are always in view; on a phone the

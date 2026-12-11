@@ -35,7 +35,7 @@ export default function DealsLoading() {
   );
 }
 
-/** The list's skeleton inside the loading screen; a deal's own URL loads the list too (deals/[id]/loading.tsx). */
+/** The list's skeleton inside the loading screen; a deal's own URL loads the list too (deals/[id]/(record)/loading.tsx). */
 export function DealsListSkeleton() {
   return (
     <>

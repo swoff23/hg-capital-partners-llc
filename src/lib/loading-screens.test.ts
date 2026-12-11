@@ -52,6 +52,7 @@ const WITHOUT = new Set([
   "(app)/missing/[...missing]",
   "(app)/properties/[...missing]",
   "(app)/settings/[...missing]",
+  "(app)/specs/[...missing]",
   "(app)/tasks/[...missing]",
   "(app)/templates/[...missing]",
   "(app)/tenants/[...missing]",

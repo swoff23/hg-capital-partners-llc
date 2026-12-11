@@ -64,6 +64,7 @@ export const config = {
     "/missing/:path*",
     "/properties/:path*",
     "/settings/:path*",
+    "/specs/:path*",
     "/tasks/:path*",
     "/templates/:path*",
     "/tenants/:path*",

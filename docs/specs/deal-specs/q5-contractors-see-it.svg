@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 600" font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <rect width="1260" height="600" fill="#ffffff"/>
+  <text x="30" y="36" font-size="18" font-weight="bold" fill="#1f2328">Q5. How does a contractor see the spec?</text>
+  <text x="30" y="58" fill="#57606a">The sheet is headed "JOB SITE: 152 Mang", made to hand to the crew. Contractors never see HG Capital's amounts today.</text>
+
+  <!-- A -->
+  <rect x="30" y="80" width="390" height="490" rx="8" fill="#f6f8fa" stroke="#b08d3a" stroke-width="2"/>
+  <text x="46" y="106" font-size="15" font-weight="bold" fill="#1f2328">A. A link, no prices (recommended)</text>
+  <rect x="46" y="124" width="160" height="28" rx="6" fill="#fff" stroke="#57606a"/>
+  <text x="58" y="143" fill="#1f2328">Copy contractor link</text>
+  <text x="46" y="180" fill="#57606a">What the contractor opens on a phone:</text>
+  <rect x="96" y="192" width="260" height="250" rx="14" fill="#fff" stroke="#d0d7de"/>
+  <text x="112" y="218" font-weight="bold" fill="#1f2328">152 Mang · Scope of work</text>
+  <text x="112" y="246" font-weight="bold" fill="#1f2328">Plumbing</text>
+  <text x="118" y="266" fill="#57606a">• Run plumbing for new half bath</text>
+  <text x="118" y="284" fill="#57606a">• Install toilet, vanity, faucet</text>
+  <text x="112" y="312" font-weight="bold" fill="#1f2328">Electric</text>
+  <text x="118" y="332" fill="#57606a">• 4 recessed lights, living room</text>
+  <text x="118" y="350" fill="#8c959f">+ 6 more</text>
+  <text x="112" y="378" font-weight="bold" fill="#1f2328">Exterior · Optional</text>
+  <text x="118" y="398" fill="#57606a">• Staircase and small deck</text>
+  <text x="46" y="478" fill="#1f2328">Always current: an edit shows the next</text>
+  <text x="46" y="498" fill="#1f2328">time they open it. Text it like a crew link.</text>
+  <text x="46" y="528" fill="#57606a">No amounts. Pieter can turn the link off.</text>
+
+  <!-- B -->
+  <rect x="435" y="80" width="390" height="490" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="451" y="106" font-size="15" font-weight="bold" fill="#1f2328">B. A PDF to download</text>
+  <rect x="451" y="124" width="130" height="28" rx="6" fill="#fff" stroke="#57606a"/>
+  <text x="463" y="143" fill="#1f2328">Download PDF</text>
+  <rect x="501" y="180" width="250" height="260" rx="2" fill="#fff" stroke="#d0d7de"/>
+  <text x="517" y="206" font-weight="bold" fill="#1f2328">JOB SITE: 152 Mang</text>
+  <line x1="517" y1="226" x2="735" y2="226" stroke="#d0d7de"/>
+  <line x1="517" y1="246" x2="700" y2="246" stroke="#d0d7de"/>
+  <line x1="517" y1="266" x2="720" y2="266" stroke="#d0d7de"/>
+  <line x1="517" y1="286" x2="690" y2="286" stroke="#d0d7de"/>
+  <line x1="517" y1="306" x2="735" y2="306" stroke="#d0d7de"/>
+  <text x="451" y="478" fill="#1f2328">Print it or text it. Works anywhere.</text>
+  <text x="451" y="508" fill="#57606a">Goes stale after any edit; old copies</text>
+  <text x="451" y="526" fill="#57606a">keep circulating.</text>
+
+  <!-- C -->
+  <rect x="840" y="80" width="390" height="490" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="856" y="106" font-size="15" font-weight="bold" fill="#1f2328">C. Partners only</text>
+  <rect x="856" y="124" width="358" height="60" rx="4" fill="#fff" stroke="#d0d7de"/>
+  <text x="866" y="150" fill="#57606a">No share button.</text>
+  <text x="866" y="170" fill="#57606a">Pieter copies text out by hand.</text>
+  <text x="856" y="230" fill="#1f2328">Simplest to build. Walk-throughs and</text>
+  <text x="856" y="250" fill="#1f2328">bids happen on the phone, as today.</text>
+</svg>

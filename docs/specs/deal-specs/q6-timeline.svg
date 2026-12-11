@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 760" font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <rect width="1260" height="760" fill="#ffffff"/>
+  <text x="30" y="36" font-size="18" font-weight="bold" fill="#1f2328">Q6. How does Pieter build the timeline?</text>
+  <text x="30" y="58" fill="#57606a">152 Mang's Reno Timeline: contractor, project, a bar across the days from close. Lightweight: a few numbers in, a chart out, bars he can drag.</text>
+
+  <!-- A: full width, recommended -->
+  <rect x="30" y="76" width="1200" height="330" rx="8" fill="#f6f8fa" stroke="#b08d3a" stroke-width="2"/>
+  <text x="46" y="102" font-size="15" font-weight="bold" fill="#1f2328">A. Days and "after", the chart lays it out (recommended)</text>
+  <!-- table -->
+  <rect x="46" y="116" width="470" height="240" rx="4" fill="#fff" stroke="#d0d7de"/>
+  <text x="56" y="136" font-size="11" fill="#57606a">CATEGORY</text><text x="206" y="136" font-size="11" fill="#57606a">WHO</text><text x="296" y="136" font-size="11" fill="#57606a">DAYS</text><text x="356" y="136" font-size="11" fill="#57606a">STARTS AFTER</text>
+  <line x1="46" y1="144" x2="516" y2="144" stroke="#d0d7de"/>
+  <text x="56" y="164" fill="#1f2328">Framing &amp; Demo</text><text x="206" y="164" fill="#1f2328">Zach</text><text x="296" y="164" fill="#1f2328">5</text><text x="356" y="164" fill="#57606a">Close</text>
+  <text x="56" y="192" fill="#1f2328">Plumbing</text><text x="206" y="192" fill="#1f2328">Felipe</text><text x="296" y="192" fill="#1f2328">4</text><text x="356" y="192" fill="#57606a">Framing &amp; Demo</text>
+  <text x="56" y="220" fill="#1f2328">Electric</text><text x="206" y="220" fill="#1f2328">Felipe</text><text x="296" y="220" fill="#1f2328">4</text><text x="356" y="220" fill="#57606a">Framing &amp; Demo</text>
+  <text x="56" y="248" fill="#1f2328">Drywall</text><text x="206" y="248" fill="#1f2328">Zach</text><text x="296" y="248" fill="#1f2328">6</text><text x="356" y="248" fill="#57606a">Electric</text>
+  <text x="56" y="276" fill="#1f2328">Paint</text><text x="206" y="276" fill="#1f2328">Charles</text><text x="296" y="276" fill="#1f2328">5</text><text x="356" y="276" fill="#57606a">Drywall</text>
+  <text x="56" y="304" fill="#1f2328">Flooring &amp; Tile</text><text x="206" y="304" fill="#1f2328">Charles</text><text x="296" y="304" fill="#1f2328">4</text><text x="356" y="304" fill="#57606a">Paint</text>
+  <text x="56" y="336" fill="#57606a">+ Add a row (Tenant acquisition, Curb cut…)</text>
+  <!-- gantt -->
+  <rect x="530" y="116" width="684" height="240" rx="4" fill="#fff" stroke="#d0d7de"/>
+  <text x="540" y="136" font-size="11" fill="#57606a">WEEK 1</text><text x="700" y="136" font-size="11" fill="#57606a">WEEK 2</text><text x="860" y="136" font-size="11" fill="#57606a">WEEK 3</text><text x="1020" y="136" font-size="11" fill="#57606a">WEEK 4</text>
+  <line x1="690" y1="144" x2="690" y2="356" stroke="#eaeef2"/><line x1="850" y1="144" x2="850" y2="356" stroke="#eaeef2"/><line x1="1010" y1="144" x2="1010" y2="356" stroke="#eaeef2"/>
+  <line x1="530" y1="144" x2="1214" y2="144" stroke="#d0d7de"/>
+  <!-- 1 day = 22.8px (7 days per 160) -->
+  <rect x="534" y="152" width="114" height="16" rx="4" fill="#c9b27a"/>
+  <rect x="648" y="180" width="91" height="16" rx="4" fill="#c9b27a"/>
+  <rect x="648" y="208" width="91" height="16" rx="4" fill="#c9b27a"/>
+  <rect x="739" y="236" width="137" height="16" rx="4" fill="#c9b27a"/>
+  <rect x="876" y="264" width="114" height="16" rx="4" fill="#c9b27a"/>
+  <rect x="990" y="292" width="91" height="16" rx="4" fill="#c9b27a"/>
+  <path d="M 739 216 L 739 236" stroke="#8c959f" fill="none"/>
+  <path d="M 876 244 L 876 264" stroke="#8c959f" fill="none"/>
+  <path d="M 990 272 L 990 292" stroke="#8c959f" fill="none"/>
+  <text x="1090" y="305" fill="#1f2328" font-weight="bold">Done day 24</text>
+  <text x="46" y="380" fill="#1f2328">He types who and how many days; each row starts after the one he picks (the row above by default). Dragging a bar moves it and every row after it;</text>
+  <text x="46" y="398" fill="#1f2328">dragging its end changes its days. Before purchase it counts from close (Week 1, Week 2); once the deal has a close date the weeks become real dates.</text>
+
+  <!-- B -->
+  <rect x="30" y="420" width="590" height="310" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="46" y="446" font-size="15" font-weight="bold" fill="#1f2328">B. Days only, end to end</text>
+  <rect x="46" y="460" width="558" height="150" rx="4" fill="#fff" stroke="#d0d7de"/>
+  <rect x="56" y="472" width="70" height="14" rx="4" fill="#c9b27a"/>
+  <rect x="126" y="496" width="56" height="14" rx="4" fill="#c9b27a"/>
+  <rect x="182" y="520" width="56" height="14" rx="4" fill="#c9b27a"/>
+  <rect x="238" y="544" width="84" height="14" rx="4" fill="#c9b27a"/>
+  <rect x="322" y="568" width="70" height="14" rx="4" fill="#c9b27a"/>
+  <rect x="392" y="592" width="56" height="14" rx="4" fill="#c9b27a"/>
+  <text x="46" y="640" fill="#1f2328">Each category's days, one after another in list order.</text>
+  <text x="46" y="660" fill="#1f2328">Drag a bar to overlap work that runs together.</text>
+  <text x="46" y="690" fill="#57606a">Simplest to fill in, but moving one bar moves nothing</text>
+  <text x="46" y="708" fill="#57606a">else, so a slip has to be dragged row by row.</text>
+
+  <!-- C -->
+  <rect x="640" y="420" width="590" height="310" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="656" y="446" font-size="15" font-weight="bold" fill="#1f2328">C. Start and end dates per row</text>
+  <rect x="656" y="460" width="558" height="150" rx="4" fill="#fff" stroke="#d0d7de"/>
+  <text x="666" y="484" fill="#1f2328">Framing &amp; Demo    1/5 – 1/9</text>
+  <text x="666" y="508" fill="#1f2328">Plumbing            1/12 – 1/15</text>
+  <text x="666" y="532" fill="#1f2328">Electric              1/12 – 1/15</text>
+  <text x="666" y="556" fill="#8c959f">…</text>
+  <text x="656" y="640" fill="#1f2328">Like the sheet: he picks dates, the chart shows them.</text>
+  <text x="656" y="670" fill="#57606a">Needs a close date before he can start, and every</text>
+  <text x="656" y="688" fill="#57606a">slip means retyping the dates after it.</text>
+</svg>

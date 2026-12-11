@@ -9,6 +9,7 @@ import { signSessionToken } from "../../src/lib/session-token";
 import * as core from "../../src/lib/tasks/core";
 import * as draws from "../../src/lib/draws/core";
 import * as invoices from "../../src/lib/invoices/core";
+import * as specs from "../../src/lib/specs/core";
 import type { InvoiceFileMeta } from "../../src/lib/invoices/core";
 import { forgetInvoiceEmails } from "../../src/lib/invoices/notify";
 import { rentableUnitLabels } from "../../src/lib/property-types";
@@ -353,6 +354,33 @@ async function seedRehabFixture(db: PrismaClient): Promise<void> {
   await draws.setDraftAmount(db, lines[1].id, 6000);
 }
 
+/**
+ * One spec when the local DB has none (docs/specs/deal-specs.md), on the first deal not yet Closed, so
+ * /deals/[id]/spec renders with priced categories, an optional line, a timeline and an added row, and /s/[token]
+ * with the scope. Written through src/lib/specs/core.ts like any spec. A DB with a spec is left alone.
+ */
+async function seedSpecFixture(db: PrismaClient): Promise<void> {
+  if ((await db.spec.count()) > 0) return;
+  assertLocalDb();
+  const deal = await db.deal.findFirst({ where: { status: { not: "CLOSED!" } }, select: { id: true }, orderBy: { createdAt: "asc" } });
+  if (!deal) return;
+  const { id } = await specs.ensureSpec(db, deal.id, null);
+  const cat = async (key: string) => (await db.specCategory.findUniqueOrThrow({ where: { key }, select: { id: true } })).id;
+  const add = (key: string, text: string, price: number | null, optional = false) => cat(key).then((c) => specs.addLine(db, id, c, { text, price, optional }, null));
+  await add("framing & demolition", "Remove the back porch and haul away", 3000);
+  await add("plumbing", "New water heater", 2400);
+  await add("plumbing", "Replace the kitchen drain line", 1200);
+  await add("electric", "Update the panel to 200 amps", 4800);
+  await add("paint", "Whole interior, two coats", null);
+  await specs.setSectionPrice(db, id, await cat("paint"), 6000, null);
+  await add("flooring & tile", "Tile the upstairs bath floor", 1200, true);
+  const rows = await db.specRow.findMany({ where: { specId: id }, select: { id: true } });
+  for (const [i, r] of rows.entries()) await specs.patchRow(db, r.id, { days: [3, 5, 4, 6, 2][i % 5] }, null);
+  const extra = await specs.addRow(db, id, "Tenant acquisition", null);
+  await specs.patchRow(db, extra.id, { days: 14 }, null);
+  await specs.setLink(db, id, true);
+}
+
 /** A made-up PDF record for a fixture invoice. No blob is behind it, so nothing here ever fetches it. */
 function fixtureInvoiceFile(folder: string, name: string): InvoiceFileMeta {
   return {
@@ -549,6 +577,7 @@ export default async function setup() {
     await seedSignupLink(db);
     await seedResidentFixture(db);
     await seedRehabFixture(db);
+    await seedSpecFixture(db);
     await seedComingSoonFixture(db);
     await seedInvoiceFixtures(db, portal.contactId);
     await seedDraftFixture(db, user.email, portal.contactId);
