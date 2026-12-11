@@ -116,21 +116,25 @@ export async function leasePage(id: string, today: Ymd) {
   const others = await prisma.lease.findMany({
     where: { propertyId: lease.propertyId, unitId: lease.unitId, id: { not: id } },
     include: { tenants: { include: { tenant: { select: { fullName: true } } }, orderBy: [{ primary: "desc" }, { position: "asc" }] }, terms: { orderBy: { startsOn: "desc" } } },
-    orderBy: { movesIn: "desc" },
   });
   return {
     lease,
     status: leaseStatus(lease, today),
     home: homeLabel(lease.property.address, lease.unitLabel),
     now: termToday(lease.terms, today),
-    others: others.map((o) => ({
-      id: o.id,
-      names: o.tenants.map((t) => t.tenant.fullName),
-      status: leaseStatus(o, today),
-      movesIn: toYmd(o.movesIn),
-      movesOut: toYmd(o.movesOut),
-      rent: o.terms[0] ? Number(o.terms[0].rent) : null,
-    })),
+    // Every household at the unit, this one included, newest first: a blank move-in (an import) sorts oldest, as the
+    // stay rules read it (docs/specs/lease-dates.md, At this unit).
+    atUnit: [lease, ...others]
+      .map((o) => ({
+        id: o.id,
+        names: o.tenants.map((t) => t.tenant.fullName),
+        status: leaseStatus(o, today),
+        movesIn: toYmd(o.movesIn),
+        movesOut: toYmd(o.movesOut),
+        rent: o.terms[0] ? Number(o.terms[0].rent) : null,
+        current: o.id === lease.id,
+      }))
+      .sort((a, b) => (b.movesIn ?? "").localeCompare(a.movesIn ?? "")),
   };
 }
 

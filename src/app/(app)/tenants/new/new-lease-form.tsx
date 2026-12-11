@@ -12,7 +12,7 @@ import type { FieldErrors } from "@/lib/action-result";
 import { fmtDay, type Ymd } from "@/lib/dates";
 import { firstName } from "@/lib/names";
 import { unitDisplay, type PropertyOption } from "@/lib/picker-options-shape";
-import { MAX_TENANTS, readDeposit, readStay, readTenant, readTerm, rentFromParts } from "@/lib/tenants/fields";
+import { MAX_TENANTS, readDeposit, readTenant, readTerm, rentFromParts } from "@/lib/tenants/fields";
 import { createNewLease } from "./actions";
 
 /** A rentable unit as the form needs it: the id a lease points at, and the label the picker shows. */
@@ -24,7 +24,6 @@ type Values = {
   propertyId: string | null;
   unitLabel: string | null;
   tenants: TenantRow[];
-  movesIn: Ymd | null;
   startsOn: Ymd | null;
   endsOn: Ymd | null;
   monthToMonth: boolean;
@@ -42,7 +41,6 @@ function blank(initial: { propertyId: string | null; unitLabel: string | null })
   return {
     ...initial,
     tenants: [{ ...BLANK_TENANT }],
-    movesIn: null,
     startsOn: null,
     endsOn: null,
     monthToMonth: false,
@@ -60,7 +58,6 @@ const FIELDS: readonly string[] = [
   "propertyId",
   "unitId",
   "tenants",
-  "movesIn",
   "startsOn",
   "endsOn",
   "rent",
@@ -83,8 +80,6 @@ function problemsOf(v: Values, units: readonly LeaseUnit[]): FieldErrors | null 
     const read = readTenant(t, "new");
     if (!read.ok) for (const [field, line] of Object.entries(read.problems)) found[`tenants.${i}.${field}`] = line;
   });
-  const stay = readStay({ movesIn: dayText(v.movesIn) });
-  if (!stay.ok) Object.assign(found, stay.problems);
   // The field named rent holds what the tenant pays; the term keeps the whole rent, that plus the share (Connor, Nov 14).
   const parts = rentFromParts(v.rent, v.subsidy);
   if (!parts.ok) {
@@ -110,8 +105,9 @@ function problemsOf(v: Values, units: readonly LeaseUnit[]): FieldErrors | null 
  * New lease (docs/specs/tenants.md section 7), on `CreateForm` like New
  * contractor: a flat page with the draft, the discard question and the field
  * lines. Where (Property, then Unit when the building has rentable units),
- * Tenants (a row per person, the first primary), Dates (Moves in, then the
- * first term's Starts and Ends, with Month to month) and Money (Rent, the
+ * Tenants (a row per person, the first primary), Dates (the first term's
+ * Starts and Ends, with Month to month; they move in the day it starts,
+ * docs/specs/lease-dates.md D2) and Money (Rent, the
  * housing authority's share and who pays it, Deposit). Pairs of fields sit
  * side by side from sm; phones stack. A save goes to the new lease's page with
  * a toast that names what's next.
@@ -175,7 +171,6 @@ export function NewLeaseForm({
           propertyId: values.propertyId ?? "",
           unitId: unit?.id ?? null,
           tenants: values.tenants,
-          movesIn: dayText(values.movesIn),
           deposit: values.deposit,
           startsOn: dayText(values.startsOn),
           endsOn: values.monthToMonth ? "" : dayText(values.endsOn),
@@ -193,7 +188,7 @@ export function NewLeaseForm({
       onCreated={(created) => {
         const who = firstName(values.tenants[0]?.fullName) || "They";
         const where = values.unitLabel ? unitDisplay(values.unitLabel) : (property?.label ?? "the property");
-        const from = values.movesIn && values.movesIn > today ? fmtDay(values.movesIn, { year: "auto" }) : "today";
+        const from = values.startsOn && values.startsOn > today ? fmtDay(values.startsOn, { year: "auto" }) : "today";
         toast({
           message: `Lease saved. ${who} shows on jobs at ${where} from ${from}.`,
         });
@@ -328,20 +323,6 @@ export function NewLeaseForm({
 
             <Section as="h3" title="Dates">
               <div className="space-y-4">
-                <FieldRow>
-                  <PickField label="Moves in" optional error={errors.movesIn}>
-                    <DateField
-                      label="Moves in"
-                      today={today}
-                      value={values.movesIn}
-                      isInvalid={!!errors.movesIn}
-                      onChange={(movesIn) =>
-                        // The first term starts the day they move in, until someone says otherwise.
-                        change(values.startsOn ? { movesIn } : { movesIn, startsOn: movesIn }, "movesIn", "startsOn")
-                      }
-                    />
-                  </PickField>
-                </FieldRow>
                 <FieldRow>
                   <PickField label="Starts" error={errors.startsOn}>
                     <DateField

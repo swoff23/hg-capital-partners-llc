@@ -2,7 +2,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { Mail } from "lucide-react";
-import { InlineField } from "@/components/inline-field";
+import { InlineField, valueButtonClass } from "@/components/inline-field";
 import { Money } from "@/components/money";
 import { RailVerb } from "@/components/rail";
 import { buttonClass } from "@/components/ui";
@@ -10,10 +10,10 @@ import { mailtoHref } from "@/lib/contacts";
 import { shortNames } from "@/lib/names";
 import { fmtDay, type Ymd } from "@/lib/dates";
 import { tenantShare } from "@/lib/tenants/fields";
-import type { LeaseStatus } from "@/lib/tenants/status";
+import { monthYear, type LeaseStatus } from "@/lib/tenants/status";
 import { cn } from "@/lib/utils";
 import { saveLease, saveLeaseTerm } from "./actions";
-import { useTermSheet } from "./term-sheet";
+import { termDates, useTermSheet, type EditTerm } from "./term-sheet";
 
 export type FactValues = {
   leaseId: string;
@@ -26,10 +26,13 @@ export type FactValues = {
   unitLabel: string | null;
   movesIn: Ymd | null;
   movesOut: Ymd | null;
+  /** The first term's start: Tenant since when an imported lease has no move-in. */
+  firstStart: Ymd | null;
   deposit: string;
-  /** The term that sets the rent today, or null before the first one is entered. */
+  /** The term that sets the rent today (upcoming: the first; past: the last), or null before the first one is entered. */
   term: {
     id: string;
+    startsOn: Ymd;
     rent: string;
     subsidy: string;
     /** Who pays the share and their contact (the Section 8 caseworker); shown only with a share. */
@@ -75,36 +78,7 @@ export function LeaseFacts(v: FactValues) {
           <span className="block truncate text-body text-foreground">{v.unitLabel}</span>
         </Row>
       )}
-      <Row label={v.status === "upcoming" ? "Moves in" : "Moved in"}>
-        <InlineField
-          kind="date"
-          label={v.status === "upcoming" ? "Moves in" : "Moved in"}
-          field="movesIn"
-          context={ctx}
-          value={v.movesIn ?? ""}
-          empty="Add move-in date"
-          onSave={(next) => saveLease(v.leaseId, { movesIn: next || null })}
-        />
-      </Row>
-      <Row label="Moves out">
-        <InlineField
-          kind="date"
-          label="Moves out"
-          field="movesOut"
-          context={ctx}
-          value={v.movesOut ?? ""}
-          empty="Add move-out date"
-          helper="Leave blank until they give notice"
-          message={(next) =>
-            !next
-              ? "Move-out date cleared"
-              : v.status === "past"
-                ? `Moves out set to ${fmtDay(next)}`
-                : `${shortNames(v.names)} ${v.names.length === 1 ? "moves" : "move"} out ${fmtDay(next, { year: "auto" })}`
-          }
-          onSave={(next) => saveLease(v.leaseId, { movesOut: next || null })}
-        />
-      </Row>
+      <LeaseDates {...v} ctx={ctx} />
       <Row label="Rent">
         {v.term ? (
           <InlineField
@@ -201,23 +175,12 @@ export function LeaseFacts(v: FactValues) {
           onSave={(next) => saveLease(v.leaseId, { deposit: next || null })}
         />
       </Row>
-      <Row label="Term ends">
-        {v.term ? (
-          <InlineField
-            kind="date"
-            label="Term ends"
-            field="endsOn"
-            context={ctx}
-            value={v.term.endsOn ?? ""}
-            empty="Add end date"
-            helper="Leave blank for month to month"
-            message={(next) => (next ? `Term ends ${fmtDay(next, { year: "auto" })}` : "Term is month to month")}
-            onSave={(next) => saveLeaseTerm(v.leaseId, v.term!.id, { endsOn: next || null })}
-          />
-        ) : (
-          <span className="text-muted-foreground">—</span>
-        )}
-      </Row>
+      {/* Current, no notice yet: the move-out row comes with the notice (docs/specs/lease-dates.md D1). */}
+      {v.status === "current" && !v.movesOut && (
+        <Row>
+          <MoveOut {...v} ctx={ctx} />
+        </Row>
+      )}
     </div>
   );
 }
@@ -227,7 +190,7 @@ export function LeaseFacts(v: FactValues) {
  * hairline, 40px rows (48 on touch); below lg a chip that carries its own
  * label, since the rail's label column is gone.
  */
-function Row({ label, children }: { label: string; children: ReactNode }) {
+function Row({ label, children }: { label?: string; children: ReactNode }) {
   return (
     <div
       className={cn(
@@ -235,9 +198,155 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
         "max-lg:h-8 max-lg:gap-1.5 max-lg:rounded-md max-lg:border max-lg:border-border max-lg:px-2.5 max-lg:text-meta pointer-coarse:max-lg:h-11",
       )}
     >
-      <span className="shrink-0 text-meta text-muted-foreground lg:w-28">{label}</span>
+      {label && <span className="shrink-0 text-meta text-muted-foreground lg:w-28">{label}</span>}
       {/* The value's type, as RailFact sets it, so a plain value, a verb and an InlineField read the same size. */}
       <div className="min-w-0 text-foreground lg:flex-1 lg:text-body max-lg:whitespace-nowrap">{children}</div>
     </div>
   );
+}
+
+type DateProps = FactValues & { ctx: string };
+
+/**
+ * The lease's dates (docs/specs/lease-dates.md): the stay and the signed term in as few rows as say them.
+ * Current: Moving out once they've given notice, the Lease, Tenant since. Upcoming: the Lease, and Moves in only
+ * when it isn't the Lease's first day. Past: Lived here and the Last lease.
+ */
+function LeaseDates(v: DateProps) {
+  const { open, edit } = useTermSheet();
+  const since = v.movesIn ?? v.firstStart ?? "";
+  const lease = (
+    <Row label={v.status === "past" ? "Last lease" : "Lease"}>
+      {v.term ? (
+        <button type="button" aria-haspopup="dialog" onClick={() => edit(editTerm(v.term!))} className={valueButtonClass}>
+          <span className="num min-w-0 truncate max-lg:hidden">{termDates(v.term)}</span>
+          <span className="num lg:hidden">{shortTermDates(v.term)}</span>
+        </button>
+      ) : v.status === "past" ? (
+        <span className="text-muted-foreground">—</span>
+      ) : (
+        <RailVerb onClick={open}>Add the signed lease</RailVerb>
+      )}
+    </Row>
+  );
+
+  if (v.status === "past") {
+    return (
+      <>
+        <Row label="Lived here">
+          <div className="flex min-w-0 items-center gap-1.5">
+            <div className="flex-none">
+              <InlineField
+                kind="date"
+                label="Moved in"
+                field="movesIn"
+                context={v.ctx}
+                value={since}
+                display={(t) => (t ? monthYear(t) : "—")}
+                message={(next) => (next ? `Move-in set to ${fmtDay(next)}` : "Move-in date cleared")}
+                onSave={(next) => saveLease(v.leaseId, { movesIn: next || null })}
+              />
+            </div>
+            <span className="text-muted-foreground">to</span>
+            <div className="flex-none">
+              <InlineField
+                kind="date"
+                label="Moved out"
+                field="movesOut"
+                context={v.ctx}
+                value={v.movesOut ?? ""}
+                display={(t) => monthYear(t)}
+                message={(next) => (next ? `Move-out set to ${fmtDay(next)}` : "Move-out date cleared")}
+                onSave={(next) => saveLease(v.leaseId, { movesOut: next || null })}
+              />
+            </div>
+          </div>
+        </Row>
+        {lease}
+      </>
+    );
+  }
+
+  if (v.status === "upcoming") {
+    return (
+      <>
+        {lease}
+        {(!v.term || (v.movesIn && v.movesIn !== v.firstStart)) && (
+          <Row label="Moves in">
+            <InlineField
+              kind="date"
+              label="Moves in"
+              field="movesIn"
+              context={v.ctx}
+              value={v.movesIn ?? ""}
+              empty="Add move-in date"
+              message={(next) => (next ? `Moves in ${fmtDay(next, { year: "auto" })}` : "Move-in date cleared")}
+              onSave={(next) => saveLease(v.leaseId, { movesIn: next || null })}
+            />
+          </Row>
+        )}
+      </>
+    );
+  }
+
+  return (
+    <>
+      {v.movesOut && (
+        <Row label="Moving out">
+          <MoveOut {...v} />
+        </Row>
+      )}
+      {lease}
+      <Row label="Tenant since">
+        <InlineField
+          kind="date"
+          label="Tenant since"
+          field="movesIn"
+          context={v.ctx}
+          value={since}
+          empty="Add move-in date"
+          display={(t) => monthYear(t)}
+          message={(next) => (next ? `Move-in set to ${fmtDay(next)}` : "Move-in date cleared")}
+          onSave={(next) => saveLease(v.leaseId, { movesIn: next || null })}
+        />
+      </Row>
+    </>
+  );
+}
+
+/** Moving out: the date once they've given notice, or "They gave notice" until then, which opens the same picker. */
+function MoveOut(v: DateProps) {
+  return (
+    <InlineField
+      kind="date"
+      label="Moving out"
+      field="movesOut"
+      context={v.ctx}
+      value={v.movesOut ?? ""}
+      empty="They gave notice"
+      message={(next) =>
+        next ? `${shortNames(v.names)} ${v.names.length === 1 ? "moves" : "move"} out ${fmtDay(next, { year: "auto" })}` : "Move-out date cleared"
+      }
+      onSave={(next) => saveLease(v.leaseId, { movesOut: next || null })}
+    />
+  );
+}
+
+/** The rail's term as the edit sheet opens it. */
+function editTerm(t: NonNullable<FactValues["term"]>): EditTerm {
+  return {
+    id: t.id,
+    startsOn: t.startsOn,
+    endsOn: t.endsOn,
+    rent: Number(t.rent),
+    subsidy: t.subsidy ? Number(t.subsidy) : null,
+    subsidyFrom: t.subsidyFrom || null,
+    subsidyContact: t.subsidyContact || null,
+    subsidyEmail: t.subsidyEmail || null,
+  };
+}
+
+/** A chip's term: "Jun 2026 to May 2027", or "Jun 2026, month to month", so it stays on one line. */
+function shortTermDates(t: { startsOn: Ymd; endsOn: Ymd | null }): string {
+  return t.endsOn ? `${monthYear(t.startsOn)} to ${monthYear(t.endsOn)}` : `${monthYear(t.startsOn)}, month to month`;
 }

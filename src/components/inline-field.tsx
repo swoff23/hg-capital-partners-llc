@@ -300,7 +300,8 @@ function restDisplay(kind: InlineKind, text: string, o: { unit?: string; choiceL
 }
 
 /** The value as a button that reads as text: a fill and a text cursor on hover with a mouse, no pencil. */
-const valueButtonClass =
+/** A fact's value at rest, as a button: for a rail row that opens something else (a term's sheet) and reads like a fact. */
+export const valueButtonClass =
   "flex min-h-8 min-w-0 flex-1 items-center gap-x-2 rounded-md -mx-2 px-2 text-left text-body text-foreground transition-colors pointer-fine:cursor-text pointer-fine:hover:bg-muted pointer-coarse:min-h-11 aria-busy:cursor-progress";
 
 const INPUT_MODE = { email: "email", phone: "tel", url: "url" } as const;

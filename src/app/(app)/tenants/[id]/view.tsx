@@ -7,7 +7,7 @@ import { Section } from "@/components/ui";
 import type { Ymd } from "@/lib/dates";
 import { LEASE_STATUS_LABEL, type LeaseStatus } from "@/lib/tenants/status";
 import { cn } from "@/lib/utils";
-import { EarlierAtUnit, type EarlierLease } from "./earlier";
+import { AtThisUnit, type UnitLease } from "./at-unit";
 import { LeaseFacts, type FactValues } from "./facts";
 import { MoreMenu } from "./header";
 import { LeaseNotes } from "./notes";
@@ -34,7 +34,8 @@ export type LeasePageViewProps = {
   terms: TermRow[];
   termDefaults: TermDefaults;
   facts: FactValues;
-  earlier: EarlierLease[];
+  /** Every household at the unit, this one included, newest first. */
+  atUnit: UnitLease[];
 };
 
 /**
@@ -88,7 +89,7 @@ export function LeasePageView(p: LeasePageViewProps) {
           <Section title="Notes">
             <LeaseNotes leaseId={p.leaseId} value={p.notes} home={home} />
           </Section>
-          <EarlierAtUnit leases={p.earlier} />
+          <AtThisUnit leases={p.atUnit} />
         </div>
       </div>
     </TermSheetProvider>
