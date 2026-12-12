@@ -5,7 +5,6 @@ import {
   CalendarArrowUp,
   CalendarCheck,
   CalendarDays,
-  CalendarRange,
   CalendarX2,
   Check,
   ChevronDown,
@@ -45,9 +44,8 @@ const PICK_ICON: Record<QuickPickKey, LucideIcon> = {
   today: Sun,
   tomorrow: Sunrise,
   friday: CalendarCheck,
-  "next-monday": CalendarDays,
-  week: CalendarArrowUp,
-  "two-weeks": CalendarRange,
+  monday: CalendarDays,
+  "next-friday": CalendarArrowUp,
   none: CalendarX2,
 };
 
@@ -129,7 +127,7 @@ export function DatePanel({
   }, [steps, view]);
   const past = value !== null && isPastDay(value, today);
 
-  // A number chooses its quick pick: Today 1 through No date 7, whichever picks show.
+  // A number chooses its quick pick: Today 1 through No date 6, whichever picks show.
   // Listen on the whole dialog, in the capture phase, because focus starts on the dialog
   // itself and React Aria keeps some key presses to its own controls. Only while the picks
   // are on screen: in the Repeat list or the calendar step a digit is not a date.
