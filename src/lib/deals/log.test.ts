@@ -86,7 +86,10 @@ test("the stored line reads in the deal's words: Stage, never Status, and no pre
 
 test("a single change is a sentence; a cleared value is 'removed'", () => {
   assert.equal(changePhrase({ field: "status", from: "2 - Medium", to: "1 - High" }), "changed the stage to High");
-  assert.equal(changePhrase({ field: "theirPrice", from: "$425,000", to: "$410,000" }), "changed the asking price to $410,000");
+  assert.equal(changePhrase({ field: "theirPrice", from: "$425,000", to: "$410,000" }), "decreased the asking price by $15,000 from $425,000 to $410,000");
+  assert.equal(changePhrase({ field: "ourPrice", from: "400k", to: "412500" }), "increased the target offer by $12,500 from $400,000 to $412,500");
+  assert.equal(changePhrase({ field: "theirPrice", from: "low 400s", to: "$410,000" }), "changed the asking price from low 400s to $410,000");
+  assert.equal(changePhrase({ field: "theirPrice", from: null, to: "$410,000" }), "changed the asking price to $410,000");
   assert.equal(changePhrase({ field: "sourceUrl", from: "https://x.test", to: null }), "removed the listing link");
   assert.equal(changePhrase({ field: "sourceUrl", from: null, to: "https://x.test" }), "added the listing link");
   assert.equal(changePhrase({ field: "nextAction", from: "Call", to: null }), "removed the next action");

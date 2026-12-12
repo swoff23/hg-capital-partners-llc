@@ -1,5 +1,6 @@
 import { DEAL_FIELD_LABEL, dealStageLabel } from "@/lib/config";
 import { parseAmount } from "@/lib/money";
+import { fmtMoney } from "@/lib/utils";
 
 /**
  * What an edit to a deal changed, as data (docs/specs/activity-comments.md
@@ -121,15 +122,31 @@ const SENTENCE_VALUE_MAX = 60;
 const cut = (s: string) => (s.length > SENTENCE_VALUE_MAX ? `${s.slice(0, SENTENCE_VALUE_MAX - 1).trimEnd()}…` : s);
 
 /**
+ * A price edit with both sides set, as the log words it (Connor, Dec 12,
+ * 2026): "decreased the asking price by $15,000 from $425,000 to $410,000".
+ * A side that isn't one number ("low 400s") reads "changed the asking price
+ * from low 400s to $410,000". Worded at read from the row's from and to, so
+ * every past price edit reads this way too.
+ */
+function pricePhrase(what: string, from: string, to: string): string {
+  const a = parseAmount(from);
+  const b = parseAmount(to);
+  if (a === null || b === null) return `changed the ${what} from ${cut(from)} to ${cut(to)}`;
+  const verb = b > a ? "increased" : "decreased";
+  return `${verb} the ${what} by ${fmtMoney(Math.abs(b - a))} from ${fmtMoney(a)} to ${fmtMoney(b)}`;
+}
+
+/**
  * A single change as the log words it, after the person's first name:
  * "changed the stage to High", "removed the listing link", "added the
- * listing link", "changed the asking price to $410,000". A cleared value is
- * "removed the …" (DEALS-042, COPY-031).
+ * listing link", "increased the asking price by $15,000 from $410,000 to
+ * $425,000". A cleared value is "removed the …" (DEALS-042, COPY-031).
  */
 export function changePhrase(c: DealChange): string {
   const what = fieldWords(c.field);
   if (c.to === null) return `removed the ${what}`;
   if (c.field === "sourceUrl") return c.from === null ? `added the ${what}` : `updated the ${what}`;
+  if (isPrice(c.field) && c.from !== null) return pricePhrase(what, c.from, c.to);
   return `changed the ${what} to ${cut(showValue(c.field, c.to))}`;
 }
 
