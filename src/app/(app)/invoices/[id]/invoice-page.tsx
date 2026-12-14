@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { RotateCcw } from "lucide-react";
 import { ActionBar, actionBarButton } from "@/components/action-bar";
-import { BackLink } from "@/components/back-link";
+import { BackLink, useGoBack } from "@/components/back-link";
 import { Notice } from "@/components/source-line";
 import { useToast } from "@/components/toast";
 import { useRun } from "@/components/use-run";
@@ -31,7 +31,8 @@ import { useInvoiceDraft } from "./use-invoice-draft";
  * under it. A computer with a mouse draws the file in a frame on the left and the fields in a 420px column on the
  * right; touch and anything narrower than lg stack the file card, the fields and History. In To review the fields and
  * jobs are a draft that nothing writes until Save (drawing 17, option B) and the bar holds Save and Approve; Approve
- * saves first. To pay's bar is Mark paid, and there's no bar once it's Paid.
+ * saves first. Both finish with this invoice, so they go back to the list it was opened from, as Mark paid does
+ * (Connor, Dec 14). To pay's bar is Mark paid, and there's no bar once it's Paid.
  */
 export function InvoicePage({
   invoice,
@@ -50,6 +51,7 @@ export function InvoicePage({
 }) {
   const { toast } = useToast();
   const run = useRun();
+  const goBack = useGoBack("/invoices");
   const [saving, setSaving] = useState(false);
   const [paying, setPaying] = useState(false);
   const id = invoice.id;
@@ -109,7 +111,12 @@ export function InvoicePage({
       done: "Approved",
       key: `invoice:${id}:stage`,
       undo: () => backToReviewAction(id),
+      succeeded: () => goBack(),
     });
+  }
+
+  async function saveAndLeave() {
+    if (await save()) goBack();
   }
 
   const fromName = invoice.email ? firstName(invoice.contact?.name) || firstName(senderName(invoice.email.from)) || null : null;
@@ -181,7 +188,7 @@ export function InvoicePage({
           placement="app"
           actions={dirty ? <UnsavedMark /> : null}
           secondary={
-            <Button variant="secondary" className={actionBarButton} pending={saving} disabled={!dirty || run.pending} onClick={() => void save()}>
+            <Button variant="secondary" className={actionBarButton} pending={saving} disabled={!dirty || run.pending} onClick={() => void saveAndLeave()}>
               Save
             </Button>
           }
