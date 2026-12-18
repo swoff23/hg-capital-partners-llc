@@ -4,7 +4,18 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { INVOICE_FILE_RULES, invoiceFileKind, invoiceSendParent, invoiceUploadLimits, storedInvoiceUploadPath } from "@/lib/attachments/limits";
 import { TOAST_ACTION_MS } from "@/lib/toast-time";
-import { REVIEW_LINES_MAX, formatCents, paidEmail, paidSubject, paidToastDetail, reviewEmail, reviewLine, reviewSubject } from "./email-content";
+import {
+  REVIEW_LINES_MAX,
+  formatCents,
+  jobsWords,
+  paidEmail,
+  paidSubject,
+  paidToastDetail,
+  receivedEmail,
+  reviewEmail,
+  reviewLine,
+  reviewSubject,
+} from "./email-content";
 import { PAID_SETTLE_MS, mayOpenInvoiceFile, type VisibilityFields } from "./fields";
 import { INVOICE_PAID_KIND, INVOICE_REVIEW_KIND, isInvoiceRow, paidKey, reviewBundleKey } from "./notify";
 
@@ -148,4 +159,21 @@ test("invoice uploads: a PDF or a photo, in the kind's own folder", () => {
   assert.equal(invoiceFileKind("image/heic"), "image");
   assert.equal(invoiceFileKind("video/mp4"), null);
   assert.equal(invoiceFileKind("text/csv"), null);
+});
+
+test("Invoice received names the jobs it covers and what comes next", () => {
+  assert.equal(jobsWords([]), null);
+  assert.equal(jobsWords(["Gutters"]), "Gutters");
+  assert.equal(jobsWords(["Gutters", " Porch  rail "]), "Gutters and Porch rail");
+  assert.equal(jobsWords(["Gutters", "Porch rail", "Fence"]), "Gutters and 2 more jobs");
+  const one = receivedEmail({ contactName: "Joseph Banning", invoiceNumber: null, jobTitles: ["Upper unit punch list"], appUrl: "https://hg.test/" });
+  assert.deepEqual(one, {
+    subject: "Invoice received: Upper unit punch list",
+    line: "Thanks, Joseph. We got your invoice for Upper unit punch list.",
+    items: ["We'll email you when it's paid."],
+    buttonLabel: "Your invoices",
+    buttonUrl: "https://hg.test/p/invoices",
+  });
+  const none = receivedEmail({ contactName: null, invoiceNumber: "#1043", jobTitles: [], appUrl: "https://hg.test" });
+  assert.deepEqual([none.subject, none.line], ["Invoice received", "We got your invoice #1043."]);
 });

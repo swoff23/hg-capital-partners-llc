@@ -8,6 +8,7 @@ import { getEnv } from "@/lib/env";
 import { logError } from "@/lib/log";
 import { SEEABLE_FILE, contractorMaySee } from "@/lib/attachments/access";
 import { closeUnclaimedInvoiceRow, invoiceEmailFor, isInvoiceRow } from "@/lib/invoices/notify";
+import { readyWhere } from "@/lib/invoices/ready";
 import { CODE_MASK, lockboxMasker, readJobAccess } from "@/lib/portal/access-code";
 import { mintJobLink } from "@/lib/portal/job-links";
 import { gettingInWords } from "@/lib/portal/job-view";
@@ -455,6 +456,9 @@ export async function drainDue(now = new Date(), opts: { limit?: number } = {}):
         ? { userId: row.recipientUserId, contactId: aboutContactId(items) ?? job.assigneeContactId ?? null }
         : null;
     const replyToken = replyConfig?.webhookSecret && replyWho && !unassignedRequest ? await mintJobLink(prisma, { taskId: taskId, kind: "REPLY", ...replyWho }) : null;
+    // An approval asks for the invoice while the job is theirs and has none from them (easier-sending.md, E3).
+    const askInvoice =
+      !!contractorId && task.status === "DONE" && (await prisma.task.count({ where: { AND: [{ id: taskId }, readyWhere(contractorId, now)] } })) > 0;
     const email = taskEmail({
       items,
       linkToken,
@@ -481,6 +485,7 @@ export async function drainDue(now = new Date(), opts: { limit?: number } = {}):
       replyByEmail: !!replyToken,
       assigned,
       request: first.task.resident ?? null,
+      askInvoice,
     });
     const rendered = renderJobEmail(email);
     await deliver(row.id, claimed.attempts, {

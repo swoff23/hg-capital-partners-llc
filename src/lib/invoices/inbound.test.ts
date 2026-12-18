@@ -74,12 +74,20 @@ test("an invoice takes PDFs and photos, not videos, Word files or a signature's 
   assert.equal(many.length, INVOICE_EMAIL_MAX_FILES);
 });
 
-test("only a Done job's reply with a PDF or photo makes an invoice", () => {
-  const bill = invoiceAttachments([att({})]);
-  assert.equal(replyMakesInvoice("DONE", bill), true);
+test("a Done job's reply with a PDF or photo makes an invoice, an In review job's only when it's plainly a bill", () => {
+  const photo = invoiceAttachments([att({ id: "jpg", filename: "IMG_2041.jpg", content_type: "image/jpeg" })]);
+  const pdf = invoiceAttachments([att({})]);
+  assert.equal(photo.length, 1);
+  assert.equal(replyMakesInvoice("DONE", photo), true);
   assert.equal(replyMakesInvoice("DONE", []), false, "words alone");
-  assert.equal(replyMakesInvoice("CANCELED", bill), false);
-  for (const active of ["OPEN", "SCHEDULED", "IN_PROGRESS", "WAITING", "REVIEW"] as const) assert.equal(replyMakesInvoice(active, bill), false, active);
+  assert.equal(replyMakesInvoice("CANCELED", photo), false);
+  // In review (easier-sending.md, E3): a PDF, or a photo with words that say it's a bill. Finish photos stay photos.
+  assert.equal(replyMakesInvoice("REVIEW", pdf), true);
+  assert.equal(replyMakesInvoice("REVIEW", photo, "Here's my invoice"), true);
+  assert.equal(replyMakesInvoice("REVIEW", photo, "Bill attached"), true);
+  assert.equal(replyMakesInvoice("REVIEW", photo, "All done, here's the porch"), false);
+  assert.equal(replyMakesInvoice("REVIEW", [], "invoice to follow"), false);
+  for (const active of ["OPEN", "SCHEDULED", "IN_PROGRESS", "WAITING"] as const) assert.equal(replyMakesInvoice(active, pdf, "invoice"), false, active);
 });
 
 test("a closed job's forward says when the reply made an invoice", () => {

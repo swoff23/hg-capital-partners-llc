@@ -305,7 +305,7 @@ test("a staff bundle with no task sends for a portal send, tells only the other 
   const done = await job("Paint hall", "DONE", { contactId: zackId });
   await prisma.taskAccess.create({ data: { taskId: done, contactId: zackId } });
   const t0 = new Date();
-  const sent = await createPortalInvoice(prisma, { taskId: done, invoiceNumber: "77", totalCents: 12500, files: [file(sendFolder(done, zackId))] }, zack, today, t0);
+  const sent = await createPortalInvoice(prisma, { stagedOn: done, taskIds: [done], invoiceNumber: "77", totalCents: 12500, files: [file(sendFolder(done, zackId))] }, zack, today, t0);
   const replyEmail = await prisma.inboundEmail.create({
     data: { resendId: `ntf-${run}-${randomUUID()}`, localPart: "r", from: zackEmail, receivedAt: new Date(), dmarc: "pass" },
   });
@@ -516,10 +516,10 @@ test("Send invoice records the contractor's uploads, hashed, on the new invoice;
     [good]: { size: 3000, contentType: "application/pdf" },
     [outside]: { size: 3000, contentType: "image/jpeg", host: "public1.public.blob.vercel-storage.com" },
   });
-  assert.deepEqual(await refusal(sendPortalInvoice(prisma, ops, { taskId: t, files: [{ pathname: outside, filename: "photo.jpg" }] }, zack, today)), { files: NOT_PRIVATE });
+  assert.deepEqual(await refusal(sendPortalInvoice(prisma, ops, { stagedOn: t, taskIds: [t], files: [{ pathname: outside, filename: "photo.jpg" }] }, zack, today)), { files: NOT_PRIVATE });
   assert.equal(calls.deleted.length, 1);
 
-  const { id } = await sendPortalInvoice(prisma, ops, { taskId: t, invoiceNumber: "88", totalCents: 9900, files: [{ pathname: good, filename: "Bill.pdf" }] }, zack, today);
+  const { id } = await sendPortalInvoice(prisma, ops, { stagedOn: t, taskIds: [t], invoiceNumber: "88", totalCents: 9900, files: [{ pathname: good, filename: "Bill.pdf" }] }, zack, today);
   const inv = await prisma.invoice.findUniqueOrThrow({ where: { id }, include: { files: true, tasks: true } });
   assert.equal(inv.source, "PORTAL");
   assert.deepEqual(inv.tasks.map((x) => x.taskId), [t]);
@@ -527,19 +527,19 @@ test("Send invoice records the contractor's uploads, hashed, on the new invoice;
   assert.equal(inv.files[0].sha256, createHash("sha256").update(`https://${STORE}.private.blob.vercel-storage.com/${good}`).digest("hex"));
 
   // Send tapped again after the first one committed (its answer lost): the invoice it made, not a refusal or a second one.
-  const again = await sendPortalInvoice(prisma, ops, { taskId: t, files: [{ pathname: good, filename: "Bill.pdf" }] }, zack, today);
+  const again = await sendPortalInvoice(prisma, ops, { stagedOn: t, taskIds: [t], files: [{ pathname: good, filename: "Bill.pdf" }] }, zack, today);
   assert.equal(again.id, id);
   assert.equal(await prisma.invoiceFile.count({ where: { pathname: good } }), 1);
   // That blob plus a new one is a different send, so the blob already on an invoice is refused.
   const extra = `${sendFolder(t, zackId)}bill-${run}-Gh4.pdf`;
   const { ops: more } = fakeBlobs({ [good]: { size: 3000, contentType: "application/pdf" }, [extra]: { size: 3000, contentType: "application/pdf" } });
   const both = [{ pathname: good, filename: "Bill.pdf" }, { pathname: extra, filename: "Bill 2.pdf" }];
-  assert.deepEqual(await refusal(sendPortalInvoice(prisma, more, { taskId: t, files: both }, zack, today)), { files: ALREADY_ADDED });
+  assert.deepEqual(await refusal(sendPortalInvoice(prisma, more, { stagedOn: t, taskIds: [t], files: both }, zack, today)), { files: ALREADY_ADDED });
   // Another contractor naming Zack's blob never gets his invoice back.
-  assert.ok((await refusal(sendPortalInvoice(prisma, ops, { taskId: t, files: [{ pathname: good, filename: "Bill.pdf" }] }, { kind: "contractor", contactId: mikeId, label: "Mike" }, today))).invoice);
+  assert.ok((await refusal(sendPortalInvoice(prisma, ops, { stagedOn: t, taskIds: [t], files: [{ pathname: good, filename: "Bill.pdf" }] }, { kind: "contractor", contactId: mikeId, label: "Mike" }, today))).invoice);
   // A link session can't send at all.
   const fresh = `${sendFolder(t, zackId)}bill-${run}-Ef3.pdf`;
-  assert.deepEqual(await refusal(sendPortalInvoice(prisma, ops, { taskId: t, files: [{ pathname: fresh, filename: "Bill.pdf" }] }, { ...zack, onlyTaskId: t }, today)), {
+  assert.deepEqual(await refusal(sendPortalInvoice(prisma, ops, { stagedOn: t, taskIds: [t], files: [{ pathname: fresh, filename: "Bill.pdf" }] }, { ...zack, onlyTaskId: t }, today)), {
     invoice: SIGN_IN_TO_SEND,
   });
 });
@@ -555,12 +555,12 @@ test("Send invoice: a blob listed twice is one file, a double tap makes one invo
     [tap]: { size: 3000, contentType: "application/pdf" },
     [mikes]: { size: 3000, contentType: "application/pdf" },
   });
-  const one = await sendPortalInvoice(prisma, ops, { taskId: t, files: [{ pathname: twice, filename: "Bill.pdf" }, { pathname: twice, filename: "Bill.pdf" }] }, zack, today);
+  const one = await sendPortalInvoice(prisma, ops, { stagedOn: t, taskIds: [t], files: [{ pathname: twice, filename: "Bill.pdf" }, { pathname: twice, filename: "Bill.pdf" }] }, zack, today);
   assert.equal(await prisma.invoiceFile.count({ where: { invoiceId: one.id } }), 1);
 
   // Two taps at once with the same upload: one invoice. The later tap gets that invoice when it looks after the first
   // committed, or a worded refusal on the files field when the two raced.
-  const input = { taskId: t, files: [{ pathname: tap, filename: "Bill.pdf" }] };
+  const input = { stagedOn: t, taskIds: [t], files: [{ pathname: tap, filename: "Bill.pdf" }] };
   const both = await Promise.allSettled([sendPortalInvoice(prisma, ops, input, zack, today), sendPortalInvoice(prisma, ops, input, zack, today)]);
   const made = both.flatMap((r) => (r.status === "fulfilled" ? [r.value.id] : []));
   assert.ok(made.length >= 1);
@@ -573,9 +573,9 @@ test("Send invoice: a blob listed twice is one file, a double tap makes one invo
   assert.equal(await prisma.invoiceFile.count({ where: { pathname: tap } }), 1);
 
   // Zack can't record a file staged in another contractor's folder on the same job, by the checked path or by core's.
-  assert.deepEqual(await refusal(sendPortalInvoice(prisma, ops, { taskId: t, files: [{ pathname: mikes, filename: "Bill.pdf" }] }, zack, today)), { files: NOT_IN_FOLDER });
-  assert.deepEqual(await refusal(createPortalInvoice(prisma, { taskId: t, files: [file(sendFolder(t, mikeId))] }, zack, today)), { files: NOT_IN_FOLDER });
-  assert.deepEqual(await refusal(createPortalInvoice(prisma, { taskId: t, files: [file(`contacts/${mikeId}/w9/`)] }, zack, today)), { files: NOT_IN_FOLDER });
+  assert.deepEqual(await refusal(sendPortalInvoice(prisma, ops, { stagedOn: t, taskIds: [t], files: [{ pathname: mikes, filename: "Bill.pdf" }] }, zack, today)), { files: NOT_IN_FOLDER });
+  assert.deepEqual(await refusal(createPortalInvoice(prisma, { stagedOn: t, taskIds: [t], files: [file(sendFolder(t, mikeId))] }, zack, today)), { files: NOT_IN_FOLDER });
+  assert.deepEqual(await refusal(createPortalInvoice(prisma, { stagedOn: t, taskIds: [t], files: [file(`contacts/${mikeId}/w9/`)] }, zack, today)), { files: NOT_IN_FOLDER });
 });
 
 test("Add the invoice file recorded twice (a retry after the first committed) is one file; another invoice's blob is refused", { skip }, async () => {

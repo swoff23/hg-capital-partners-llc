@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { StatusBadge } from "@/components/status-badge";
 import { Card, Section } from "@/components/ui";
-import { getsPaidEmail, jobInvoicesForContractor } from "@/lib/invoices/queries";
+import { getsPaidEmail, jobInvoicesForContractor, sheetJobsFor } from "@/lib/invoices/queries";
+import { NO_SHEET_JOBS } from "@/lib/invoices/ready-shared";
 import { todayYmdEastern } from "@/lib/dates";
 import { contractorMaySetDate, jobLinkStep } from "@/lib/portal/job-link-paths";
 import { addressLine, firstName, jobSteps, mayOfferSendInvoice, nextStep } from "@/lib/portal/job-view";
@@ -25,7 +26,7 @@ import { JobSteps } from "./_components/job-steps";
 import { ScheduleOpenProvider } from "./_components/schedule-open";
 import { JobUpdates } from "./_components/job-updates";
 import { LateUploads } from "./_components/late-uploads";
-import { SendInvoiceBar } from "./_components/send-invoice";
+import { SendInvoiceBar, type SendMode } from "./_components/send-invoice";
 
 export const metadata: Metadata = { title: "Job" };
 
@@ -57,8 +58,10 @@ export default async function JobPage({ params, searchParams }: PageProps<"/p/jo
   const ask = jobLinkStep(firstValue((await searchParams).do));
   const job = await getJob(principal, id);
   if (!job) notFound();
-  // A one-job link session sees no invoice and can't send one (M16): the section is skipped and Send invoice asks them to sign in.
+  // A one-job link session sees no invoice list (M16): the section is skipped. The link in their own job email may still
+  // send for this job (easier-sending.md, E5); any other link's Send invoice asks them to sign in.
   const signedIn = !principal.onlyTaskId;
+  const sendMode: SendMode = signedIn ? "full" : principal.ownLink ? "link" : "signin";
   const invoices = signedIn ? await jobInvoicesForContractor({ contactId: principal.contactId, onlyTaskId: principal.onlyTaskId }, job.id) : [];
 
   // A resident's pets answer, beside Access while they let the contractor in (docs/specs/maintenance-requests.md, 4.6).
@@ -70,13 +73,25 @@ export default async function JobPage({ params, searchParams }: PageProps<"/p/jo
   const today = todayYmdEastern(now);
   const active = isActiveStatus(job.status);
   // Send invoice, once the work is finished: the contractor's own, never someone the job was shared with (their crew).
-  // A Done job has no next step, so Send invoice alone gets the bar (docs/contractor-invoices-plan.md, 4.1).
+  // A Done job has no next step, so Send invoice alone gets the bar (docs/contractor-invoices-plan.md, 4.1). An open
+  // job carries the sheet too, so the Send for review thank-you can ask for the invoice (easier-sending.md, E1).
   const offerInvoice = !principal.shared && mayOfferSendInvoice(job.status);
   const invoiceBarAlone = offerInvoice && job.status === "DONE";
   const hasBar = nextStep(job.status) !== null || invoiceBarAlone;
-  const sendInvoice = offerInvoice
-    ? { signedIn, openOnLoad: ask === "invoice" && signedIn, today, getsEmail: signedIn ? await getsPaidEmail(principal.accountId) : false }
-    : null;
+  const sendInvoice =
+    !principal.shared && (active || offerInvoice)
+      ? {
+          contactId: principal.contactId,
+          firstName: firstName(principal.label),
+          staffNames: job.staffNames,
+          mode: sendMode,
+          jobs: sendMode === "full" ? await sheetJobsFor(principal.contactId) : NO_SHEET_JOBS,
+          title: job.title,
+          openOnLoad: ask === "invoice" && sendMode !== "signin",
+          today,
+          getsEmail: sendMode === "signin" ? false : await getsPaidEmail(principal.accountId),
+        }
+      : null;
   const crew = active ? { taskId: job.id, openOnLoad: ask === "share" } : null;
   // Where the job is in its steps; Waiting and Canceled show their status instead (job-view.ts jobSteps).
   // Their day: the one they may still move, or the one they had planned once started.
@@ -206,19 +221,7 @@ export default async function JobPage({ params, searchParams }: PageProps<"/p/jo
         </ScheduleOpenProvider>
       </main>
 
-      {invoiceBarAlone && sendInvoice && (
-        <SendInvoiceBar
-          taskId={job.id}
-          contactId={principal.contactId}
-          firstName={firstName(principal.label)}
-          staffNames={job.staffNames}
-          getsEmail={sendInvoice.getsEmail}
-          property={place}
-          signedIn={signedIn}
-          openOnLoad={sendInvoice.openOnLoad}
-          today={today}
-        />
-      )}
+      {invoiceBarAlone && sendInvoice && <SendInvoiceBar {...sendInvoice} taskId={job.id} property={place} />}
     </>
   );
 }

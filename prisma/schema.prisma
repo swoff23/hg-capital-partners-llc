@@ -359,6 +359,7 @@ model Contact {
   invoices        Invoice[]      @relation("InvoiceContact")
   createdInvoices Invoice[]      @relation("InvoiceCreatedByContact")
   invoiceEvents   InvoiceEvent[] @relation("InvoiceEventActorContact")
+  invoiceSkips    InvoiceSkip[]
 
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
@@ -541,6 +542,8 @@ model Task {
   notifications NotificationOutbox[]
   // The invoices tacked onto this job (docs/contractor-invoices-plan.md, M7). Deleting the job keeps them.
   invoiceLinks  InvoiceTask[]
+  // Jobs a contractor marked No invoice for (docs/specs/contractor-invoices/easier-sending.md).
+  invoiceSkips  InvoiceSkip[]
   // Set when a resident sent this from their link (docs/specs/maintenance-requests.md).
   resident      ResidentRequest?
   // Set when New task made this with files picked on the form (docs/specs/new-task-checklist-photos.md).
@@ -1879,6 +1882,20 @@ model InvoiceFile {
 }
 
 // An invoice's history. The actor ids are nullable (an email, the system, a deleted person); the label always says who.
+/// A contractor's "No invoice for this job" (docs/specs/contractor-invoices/easier-sending.md): the job leaves their
+/// Ready to invoice list. Undo deletes the row; sending an invoice for the job later still works.
+model InvoiceSkip {
+  id        String   @id @default(cuid())
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  taskId    String
+  contact   Contact  @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  contactId String
+  createdAt DateTime @default(now())
+
+  @@unique([taskId, contactId])
+  @@index([contactId])
+}
+
 model InvoiceEvent {
   id             String           @id @default(cuid())
   invoice        Invoice          @relation(fields: [invoiceId], references: [id], onDelete: Cascade)

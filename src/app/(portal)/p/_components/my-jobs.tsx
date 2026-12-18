@@ -1,6 +1,7 @@
 "use client";
 import { useOptimistic, useState, useTransition } from "react";
 import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { SearchInput } from "@/components/search-field";
 import { SegmentedControl } from "@/components/segmented-control";
@@ -11,6 +12,7 @@ import { Button, EmptyState, Section, pendingRowFill } from "@/components/ui";
 import { useUploadQueue } from "@/components/upload-queue";
 import type { Ymd } from "@/lib/dates";
 import { contractorMaySetDate } from "@/lib/portal/job-link-paths";
+import { readyRowLabel } from "@/lib/portal/job-view";
 import {
   JOBS_GROUP_COOKIE,
   addressLine,
@@ -67,7 +69,20 @@ const tightAt320 = "max-[360px]:[&>button]:px-2.5";
  * to 500 jobs, has a "Search jobs" field over it that filters the list in
  * place by address, unit and title (search spec, portal).
  */
-export function MyJobs({ jobs, tab, initialGroup, today }: { jobs: JobCard[]; tab: JobsTab; initialGroup: JobsGroup; today: Ymd }) {
+export function MyJobs({
+  jobs,
+  tab,
+  initialGroup,
+  today,
+  readyCount = 0,
+}: {
+  jobs: JobCard[];
+  tab: JobsTab;
+  initialGroup: JobsGroup;
+  today: Ymd;
+  /** Their finished jobs Ready to invoice: one neutral row at the top of Open (easier-sending.md, E4, drawing 23 A). */
+  readyCount?: number;
+}) {
   const router = useRouter();
   const [group, setGroup] = useState(initialGroup);
   const [shownTab, setShownTab] = useOptimistic(tab);
@@ -114,6 +129,17 @@ export function MyJobs({ jobs, tab, initialGroup, today }: { jobs: JobCard[]; ta
           className={tightAt320}
         />
       </div>
+
+      {/* A shortcut, not a warning: neutral, and gone when nothing is ready (not every job needs an invoice). */}
+      {shownTab === "open" && readyCount > 0 && (
+        <Link
+          href="/p/invoices"
+          className="mb-5 flex min-h-11 items-center justify-between gap-3 rounded-lg border border-border px-4 py-2 text-body text-foreground hover:bg-accent pointer-fine:min-h-10"
+        >
+          <span className="min-w-0 truncate">{readyRowLabel(readyCount)}</span>
+          <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+        </Link>
+      )}
 
       {tab === "done" && jobs.length > 0 && (
         <SearchInput placeholder="Search jobs" value={query} onChange={setQuery} className="mb-5 sm:max-w-xs" />

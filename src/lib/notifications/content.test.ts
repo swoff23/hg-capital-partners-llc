@@ -5,6 +5,7 @@ import {
   EMAIL_COMMENT_MAX,
   MAX_ATTEMPTS,
   PREVIEW_MAX,
+  INVOICE_ASK,
   aboutContactId,
   addressLines,
   asSentence,
@@ -391,6 +392,23 @@ test("in review or closed: a partner's words go as the short form, with no butto
   assert.deepEqual([review.headline, review.quotes, review.primary, review.job, review.quoteReply], ["Connor sent you a note.", ["Checking it Monday."], null, null, "Reply to answer Connor."]);
   const closed = taskEmail(zackJob({ status: "DONE", items: [item("COMMENT", '"Thanks, it looks great."', "Pieter Hoek")] }));
   assert.deepEqual([closed.primary, closed.job, closed.quoteReply, closed.footnote], [null, null, undefined, "Reply to reach Connor and Pieter."]);
+});
+
+test("an approval asks for the invoice when the job is theirs to invoice, with Send invoice through their link", () => {
+  const approved = item("STATUS", `approved "${T}"`, "Connor Swofford", { to: "DONE" });
+  const ask = taskEmail(zackJob({ status: "DONE", items: [approved], linkToken: TOKEN, askInvoice: true, staffNames: ["Connor", "Pieter"], replyByEmail: true }));
+  assert.equal(ask.headline, "Connor approved this job.");
+  assert.deepEqual(ask.lines, ["Vanity swap, 118 Congress St, Rear"]);
+  assert.equal(ask.note, INVOICE_ASK);
+  assert.equal(INVOICE_ASK, "Have an invoice for this job? Send it here, or reply with a photo of it.");
+  assert.deepEqual(ask.primary, { label: "Send invoice", url: link("invoice") });
+  assert.deepEqual([ask.job, ask.short, ask.footnote], [null, null, "Reply to reach Connor and Pieter."]);
+  // Invoiced already, marked No invoice, or someone else's: the approval as before.
+  const plain = taskEmail(zackJob({ status: "DONE", items: [approved], linkToken: TOKEN, askInvoice: false }));
+  assert.deepEqual([plain.primary, plain.note, plain.short], [null, undefined, "Vanity swap, 118 Congress St, Rear"]);
+  // A note on a Done job asks nothing.
+  const note = taskEmail(zackJob({ status: "DONE", items: [item("COMMENT", '"Thanks."')], askInvoice: true }));
+  assert.equal(note.primary, null);
 });
 
 test("the open job below the button: Share with crew with its icon, the address on two lines, Getting in last, three photos then +N", () => {

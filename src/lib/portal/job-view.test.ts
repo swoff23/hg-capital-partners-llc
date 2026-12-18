@@ -6,6 +6,9 @@ import { clientIdToReuse } from "@/lib/composer-draft";
 import { STATUS_ORDER } from "@/lib/task-scope";
 import { statusEventVisibility } from "@/lib/tasks/rules";
 import {
+  coversLine,
+  invoiceSendLabel,
+  readyRowLabel,
   jobSteps,
   storyLine,
   type StoryRow,
@@ -632,4 +635,15 @@ test("the Send invoice sheet's button waits for a file and says why while it's o
   assert.deepEqual(sendInvoiceButton({ ...idle, failed: 1, uploaded: 1 }), { enabled: false, busy: false, line: null });
   assert.deepEqual(sendInvoiceButton({ ...idle, waiting: 1 }), { enabled: false, busy: false, line: null });
   assert.deepEqual(sendInvoiceButton({ ...idle, sending: true, uploaded: 1 }), { enabled: false, busy: true, line: null });
+});
+
+test("Send invoice counts the jobs it covers, shorter on a phone", () => {
+  assert.equal(invoiceSendLabel(0), "Send invoice");
+  assert.equal(invoiceSendLabel(1), "Send invoice");
+  assert.equal(invoiceSendLabel(2), "Send invoice for 2 jobs");
+  assert.equal(invoiceSendLabel(3, true), "Send for 3 jobs");
+  assert.equal(coversLine(1), null);
+  assert.equal(coversLine(2), "Your invoice covers 2 jobs.");
+  assert.equal(readyRowLabel(1), "1 finished job ready to invoice");
+  assert.equal(readyRowLabel(3), "3 finished jobs ready to invoice");
 });

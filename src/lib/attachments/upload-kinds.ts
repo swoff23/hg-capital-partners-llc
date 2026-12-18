@@ -1,4 +1,4 @@
-import { invoiceUploadFolder, readInvoiceSendParent } from "./limits";
+import { NO_JOB_FOLDER, invoiceUploadFolder, readInvoiceSendParent } from "./limits";
 import { uploadSlug } from "./media";
 import { newTaskUploadPath, residentUploadPath, taskUploadPath, type UploadRole } from "./paths";
 import type { FileKind } from "./content-types";
@@ -176,7 +176,10 @@ export function uploadTargetHref(kind: UploadKind, parentId: string): string {
     case "invoice-upload":
       return `/invoices/${id}`;
     case "portal-invoice-upload":
-      return `/p/jobs/${encodeURIComponent(readInvoiceSendParent(parentId)?.taskId ?? "")}`;
+      {
+        const taskId = readInvoiceSendParent(parentId)?.taskId ?? "";
+        return taskId === NO_JOB_FOLDER ? "/p/invoices" : `/p/jobs/${encodeURIComponent(taskId)}`;
+      }
     case "resident-upload":
       // The resident's pages carry their link; a toast has nowhere else to send them.
       return "";

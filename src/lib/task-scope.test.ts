@@ -159,6 +159,7 @@ test("every Task list, count and search query leaves Template rows and drafts ou
     draftTask: "waiting drafts only: Discard, and its Undo's answer",
     dueReminderWhere: "the 8 am run names the four statuses that wait on a contractor, so never a draft",
     taskPageWhere: "one task by id, for its own page: a draft a partner discarded is not found",
+    readyWhere: "Ready to invoice (invoices/ready.ts): contractorCanOpen's jobs, In review or Done only, so never a draft",
   };
   const OWN = new RegExp(Object.keys(OWN_RULE).join("|"));
   // Files whose every read is of rows they made or were handed by id.
@@ -211,6 +212,7 @@ test("every file that reaches tasks through another model or in raw SQL is on a 
     "app/api/files/[kind]/[id]/route.ts": "a resident's file reads its task's request for the lease; a resident's request task is never a draft (createTask refuses one for anyone but a partner)",
     "lib/email/reply-sender.ts": "a tenant's reply reads its request's task status by id (tenant-welcome-email.md); a resident's request task is never a draft",
     "lib/invoices/core.ts": "an invoice's job by id: jobToLink refuses a draft, and a send reads its job's status, which must be In review or Done",
+    "lib/invoices/notify.ts": "Invoice received names an invoice's jobs by the titles kept on its links, which jobToLink never makes for a draft",
     "lib/invoices/files.ts": "a task file made into an invoice: refused when its task is a draft or a playbook row",
     "lib/invoices/queries.ts": "the jobs on invoices, which jobToLink never makes a draft; a contractor's are contractorCanOpen's",
     "lib/missing/queries.ts": "the task behind a Make task item, of items openMakeTaskItemsWhere returned (open tasks only)",

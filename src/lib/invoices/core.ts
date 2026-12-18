@@ -1,6 +1,6 @@
 import { Prisma, type InvoiceEventKind, type InvoicePayMethod, type InvoiceSource, type InvoiceStage, type PrismaClient } from "@prisma/client";
 import { FieldError } from "@/lib/action-result";
-import { invoiceSendParent, storedInvoiceUploadPath } from "@/lib/attachments/limits";
+import { NO_JOB_FOLDER, invoiceSendParent, storedInvoiceUploadPath } from "@/lib/attachments/limits";
 import { TEMPLATE_BUCKET } from "@/lib/config";
 import { toYmd, todayYmdEastern, ymdToDate, type Ymd } from "@/lib/dates";
 import { fromAddress, singleAddress } from "@/lib/email/inbound";
@@ -22,7 +22,7 @@ import {
   movedMessage,
   normalizeInvoiceNumber,
 } from "./fields";
-import { isPartnerForward, queueInvoiceReview, queuePaidEmail } from "./notify";
+import { isPartnerForward, queueInvoiceReview, queuePaidEmail, queueReceivedEmail } from "./notify";
 
 /**
  * Every contractor invoice write (docs/contractor-invoices-plan.md, 5.2), on
@@ -59,8 +59,10 @@ type Tx = Prisma.TransactionClient;
 /** Who is acting. The label is what the history shows: "Connor Swofford", "Zack (Outlaw Carpentry)", "zack@gmail.com". */
 export type Actor =
   | { kind: "staff"; userId: string; label: string }
-  // onlyTaskId: a session an email's job link started (M16). It can't send an invoice.
-  | { kind: "contractor"; contactId: string; label: string; onlyTaskId?: string | null }
+  // onlyTaskId: a session a job link started (M16). ownLink: that link came in the contractor's own job email (an
+  // EMAIL job link), which may send an invoice for that one job (docs/specs/contractor-invoices/easier-sending.md, E5).
+  // A crew link never can.
+  | { kind: "contractor"; contactId: string; label: string; onlyTaskId?: string | null; ownLink?: boolean }
   | { kind: "system"; label: string };
 
 export type Staff = Extract<Actor, { kind: "staff" }>;
@@ -379,6 +381,11 @@ interface Insert {
    * partner's own entry, a job reply (its forward already went) and a partner's own forward don't.
    */
   tellStaff: boolean;
+  /**
+   * Whether the contractor gets Invoice received (easier-sending.md, E3; notify.ts): their own send from the app, a
+   * job link or a reply, and an emailed one matched to them. Never a partner's own entry or forward.
+   */
+  tellContractor?: boolean;
 }
 
 /**
@@ -418,6 +425,7 @@ async function insertInvoice(tx: Tx, x: Insert, by: Actor, now: Date = new Date(
   await addEvent(tx, inv.id, "ARRIVED", by, { source: x.source, files: x.files.length });
   await recomputeDuplicates(tx, inv.id);
   if (x.tellStaff) await queueInvoiceReview(tx, inv.id, now, x.createdByUserId ?? null);
+  if (x.tellContractor && x.contactId) await queueReceivedEmail(tx, { invoiceId: inv.id, contactId: x.contactId, now });
   return inv;
 }
 
@@ -466,21 +474,30 @@ export async function createStaffInvoice(db: Db, input: StaffInvoiceInput, by: S
 }
 
 export interface PortalInvoiceInput {
-  /** The job they sent it from, which it's linked to. */
-  taskId: string;
+  /**
+   * The job whose Send invoice sheet the files were staged from (their folder), or null for "Invoice not for a job?
+   * Send one" on Your invoices, whose files wait in the contractor's no-job folder (NO_JOB_FOLDER).
+   */
+  stagedOn: string | null;
+  /** The jobs it covers, each one they may send from: any number, none for a bill that isn't for a job. */
+  taskIds: readonly string[];
   invoiceNumber?: string | null;
   totalCents?: number | null;
   /** At least one (M3), each from this contractor's own folder on the job (files.ts checks the blobs). */
   files: readonly InvoiceFileMeta[];
 }
 
+export { NO_JOB_FOLDER };
+
 /**
- * Why a contractor can't send an invoice from this job, or null when they can (M7, M16): a link session signs in
- * first, and the job must be one they have live TaskAccess to, with an active login, once it's In review or Done.
- * The portal-invoice-upload token route asks this before any bytes move, and the send asks again.
+ * Why a contractor can't send an invoice from this job, or null when they can (M7, M16 as E5 changed it): a crew
+ * link signs in first, a link from their own job email sends for its own job only, and the job must be one they have
+ * live TaskAccess to, with an active login, once it's In review or Done. The portal-invoice-upload token route asks
+ * this before any bytes move, and the send asks again for every job it covers.
  */
-export async function sendRefusal(db: Db | Tx, taskId: string, by: Pick<Contractor, "contactId" | "onlyTaskId">): Promise<string | null> {
-  if (by.onlyTaskId) return SIGN_IN_TO_SEND;
+export async function sendRefusal(db: Db | Tx, taskId: string, by: Pick<Contractor, "contactId" | "onlyTaskId" | "ownLink">): Promise<string | null> {
+  if (by.onlyTaskId && !by.ownLink) return SIGN_IN_TO_SEND;
+  if (by.onlyTaskId && by.onlyTaskId !== taskId) return NO_JOB_ACCESS;
   const access = await db.taskAccess.findUnique({
     where: { taskId_contactId: { taskId, contactId: by.contactId } },
     select: { revokedAt: true, contact: { select: { active: true, portalAccount: { select: { status: true } } } }, task: { select: { status: true } } },
@@ -491,20 +508,46 @@ export async function sendRefusal(db: Db | Tx, taskId: string, by: Pick<Contract
 }
 
 /**
- * Send invoice on a portal job (4.1): from a signed-in contractor with live access to the job, once it's In review
- * or Done (M7), never from a link session (M16), with at least one file. It's theirs and linked to that job. The app
- * calls it only through files.ts sendPortalInvoice, which checks each blob first.
+ * Why a contractor can't send an invoice that isn't for a job, or null: a full sign-in with an active login. A link
+ * session opens one job and nothing else, so it never can.
+ */
+export async function noJobSendRefusal(db: Db | Tx, by: Pick<Contractor, "contactId" | "onlyTaskId">): Promise<string | null> {
+  if (by.onlyTaskId) return SIGN_IN_TO_SEND;
+  const contact = await db.contact.findUnique({ where: { id: by.contactId }, select: { active: true, portalAccount: { select: { status: true } } } });
+  if (!contact?.active || contact.portalAccount?.status !== "ACTIVE") return NO_JOB_ACCESS;
+  return null;
+}
+
+/** Why the folder the files wait in won't take this send: the job's own rule, or the no-job one. */
+export function stagingRefusal(db: Db | Tx, stagedOn: string | null, by: Pick<Contractor, "contactId" | "onlyTaskId" | "ownLink">): Promise<string | null> {
+  return stagedOn === null ? noJobSendRefusal(db, by) : sendRefusal(db, stagedOn, by);
+}
+
+/** The jobs a send covers, once each, in the order given. */
+export function sendTaskIds(taskIds: readonly string[]): string[] {
+  return [...new Set(taskIds)];
+}
+
+/**
+ * Send invoice (4.1; easier-sending.md): from a contractor who may send from every job it covers (sendRefusal: live
+ * access, In review or Done, a crew link never, their own email link only for its job), with at least one file from
+ * the folder they staged into. It's theirs and linked to those jobs, or to none for a bill that isn't for a job. The
+ * app calls it only through files.ts sendPortalInvoice, which checks each blob first.
  */
 export async function createPortalInvoice(db: Db, input: PortalInvoiceInput, by: Contractor, today: Ymd, now: Date = new Date()): Promise<{ id: string }> {
   return recordingFiles(() =>
     db.$transaction(async (tx) => {
-      if (by.onlyTaskId) throw new FieldError({ invoice: SIGN_IN_TO_SEND });
       if (input.files.length === 0) throw new FieldError({ files: FILE_NEEDED });
-      const refusal = await sendRefusal(tx, input.taskId, by);
-      if (refusal) throw new FieldError({ invoice: refusal });
-      // Only what this contractor staged for this job: never another contractor's upload, a task attachment or a
+      const staging = await stagingRefusal(tx, input.stagedOn, by);
+      if (staging) throw new FieldError({ invoice: staging });
+      const taskIds = sendTaskIds(input.taskIds);
+      for (const taskId of taskIds) {
+        const refusal = await sendRefusal(tx, taskId, by);
+        if (refusal) throw new FieldError({ invoice: refusal });
+      }
+      // Only what this contractor staged in that folder: never another contractor's upload, a task attachment or a
       // W-9 named by its private URL.
-      const folder = invoiceSendParent(input.taskId, by.contactId);
+      const folder = invoiceSendParent(input.stagedOn ?? NO_JOB_FOLDER, by.contactId);
       if (input.files.some((f) => !storedInvoiceUploadPath("portal-invoice-upload", f.pathname, folder))) throw new FieldError({ files: NOT_IN_FOLDER });
       return insertInvoice(
         tx,
@@ -515,9 +558,10 @@ export async function createPortalInvoice(db: Db, input: PortalInvoiceInput, by:
           invoiceDate: today,
           totalCents: input.totalCents,
           createdByContactId: by.contactId,
-          taskIds: [input.taskId],
+          taskIds,
           files: input.files,
           tellStaff: true,
+          tellContractor: true,
         },
         by,
         now,
@@ -575,6 +619,7 @@ export async function createEmailInvoice(db: Db, input: EmailInvoiceInput, by: A
           taskIds: [],
           files: input.files,
           tellStaff: !fromPartner,
+          tellContractor: !fromPartner,
         },
         by,
         now,
@@ -590,9 +635,14 @@ export interface ReplyInvoiceInput {
   id?: string;
   /** The stored InboundEmail of the reply, which makes it once per Resend id. */
   inboundEmailId: string;
-  /** The Done job the reply was on (4.2). */
+  /** The job the reply was on: Done (4.2), or In review (easier-sending.md, E3). */
   taskId: string;
   files: readonly InvoiceFileMeta[];
+  /**
+   * Tell the partners as a new invoice does: an In review job's reply posts to the job rather than being forwarded,
+   * so no email has said a bill came. A Done job's reply was forwarded already (M12), so it doesn't.
+   */
+  tellStaff?: boolean;
 }
 
 /**
@@ -616,8 +666,9 @@ export async function createReplyInvoice(db: Db, input: ReplyInvoiceInput, by: C
           inboundEmailId: input.inboundEmailId,
           taskIds: [input.taskId],
           files: input.files,
-          // The reply's forward to the partners already went (replies.ts); no second email (M12).
-          tellStaff: false,
+          // A Done job's reply was forwarded to the partners already (replies.ts); no second email (M12).
+          tellStaff: input.tellStaff ?? false,
+          tellContractor: true,
         },
         by,
       );

@@ -45,6 +45,11 @@ export type PortalPrincipal = {
    * Nov 22). A UI hint only: `onlyTaskId` is what keeps them on the job.
    */
   shared: boolean;
+  /**
+   * Opened from the link in the contractor's own job email (an EMAIL job link): it may send an invoice for its one
+   * job without signing in (docs/specs/contractor-invoices/easier-sending.md, E5). Never a crew link.
+   */
+  ownLink: boolean;
 };
 
 interface PortalSessionState {
@@ -119,6 +124,8 @@ const readSession = cache(async (): Promise<PortalSessionState | null> => {
       label: row.account.contact.fullName,
       onlyTaskId: row.onlyTaskId,
       shared: !!row.onlyTaskId && row.jobLink?.kind === "CREW",
+      // A session from before job links had kinds came from a job email, as linkSessionStillOpens reads it.
+      ownLink: !!row.onlyTaskId && (row.jobLinkId ? row.jobLink?.kind === "EMAIL" : true),
     },
     // A link session never meets the first-password page: the link, not a password, is how it got in, and it opens one
     // job only. Signing in in full still asks for a new password while the starting one is in use.
@@ -276,6 +283,11 @@ export async function portalLinkSessionOwner(): Promise<{ name: string; email: s
 /** The contractor as the actor on a task write (src/lib/tasks/core.ts). */
 export function taskPrincipal(p: PortalPrincipal): Extract<Principal, { kind: "contractor" }> {
   return { kind: "contractor", contactId: p.contactId, label: p.label, onlyTaskId: p.onlyTaskId };
+}
+
+/** The contractor as the actor on an invoice write: a job email's link may send for its own job (E5). */
+export function invoicePrincipal(p: PortalPrincipal): { kind: "contractor"; contactId: string; label: string; onlyTaskId: string | null; ownLink: boolean } {
+  return { kind: "contractor", contactId: p.contactId, label: p.label, onlyTaskId: p.onlyTaskId, ownLink: p.ownLink };
 }
 
 /** After a successful sign-in: a new session row, and its cookie on the response. Server actions only. */

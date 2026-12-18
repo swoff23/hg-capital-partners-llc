@@ -5,6 +5,7 @@ import { prisma } from "@/lib/db";
 import { shortAddress } from "@/lib/normalize";
 import { JOB_EMAIL_SELECT, jobEmailState } from "@/lib/portal/job-emails";
 import { contractorCanOpen } from "@/lib/task-scope";
+import { invoiceSheetJobs, readyCount, readyToInvoice, type InvoiceSheetJobs, type ReadyJob } from "./ready";
 import {
   INVOICE_INBOX,
   VIEW_STAGE,
@@ -433,10 +434,39 @@ export async function jobInvoicesForContractor(viewer: PortalViewer, taskId: str
 }
 
 /**
+ * The invoice a contractor just sent, as its row reads, for the sent screen. A job email's link session sees no
+ * invoice list (M16) but may see the one it just sent (easier-sending.md, small call 3), so this reads past
+ * `onlyTaskId` for that one id, made by them.
+ */
+export async function sentInvoiceRow(contactId: string, invoiceId: string, now: Date = new Date()): Promise<PortalInvoiceRow | null> {
+  const [row] = await portalRows({ contactId, onlyTaskId: null }, { id: invoiceId, createdByContactId: contactId }, now);
+  return row ?? null;
+}
+
+/**
  * Whether Send invoice's payoff may promise the Paid email: the contractor's Job emails are on, the rule
  * invoices/notify.ts sends that email by. The job page no longer reads this for its own payoff (emails redesign).
  */
 export async function getsPaidEmail(accountId: string): Promise<boolean> {
   const account = await prisma.portalAccount.findUnique({ where: { id: accountId }, select: JOB_EMAIL_SELECT });
   return jobEmailState(account) === "on";
+}
+
+// ---------------------------------------------------------------------------
+// Ready to invoice (docs/specs/contractor-invoices/easier-sending.md)
+// ---------------------------------------------------------------------------
+
+/** Your invoices' Ready to invoice (E2). */
+export function readyJobsFor(contactId: string): Promise<ReadyJob[]> {
+  return readyToInvoice(prisma, contactId);
+}
+
+/** My jobs' "3 finished jobs ready to invoice" (E4). */
+export function readyCountFor(contactId: string): Promise<number> {
+  return readyCount(prisma, contactId);
+}
+
+/** The Send invoice sheet's "Jobs on this invoice", for a signed-in contractor. */
+export function sheetJobsFor(contactId: string): Promise<InvoiceSheetJobs> {
+  return invoiceSheetJobs(prisma, contactId);
 }

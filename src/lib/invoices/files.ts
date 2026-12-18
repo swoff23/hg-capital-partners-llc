@@ -13,7 +13,10 @@ import {
   addInvoiceFile,
   createPortalInvoice,
   createStaffInvoice,
+  NO_JOB_FOLDER,
   sendRefusal,
+  sendTaskIds,
+  stagingRefusal,
   type Actor,
   type Contractor,
   type InvoiceFileMeta,
@@ -109,10 +112,13 @@ export async function recordInvoiceUpload(db: Db, ops: InvoiceBlobOps, invoiceId
 }
 
 export interface PortalSendInput {
-  taskId: string;
+  /** The job whose sheet staged the files, or null for the no-job folder (core.ts PortalInvoiceInput). */
+  stagedOn: string | null;
+  /** The jobs it covers; none for a bill that isn't for a job. */
+  taskIds: readonly string[];
   invoiceNumber?: string | null;
   totalCents?: number | null;
-  /** What portal-invoice-upload put in this contractor's folder on the job. */
+  /** What portal-invoice-upload put in this contractor's folder for `stagedOn`. */
   files: readonly UploadedBlob[];
 }
 
@@ -121,30 +127,36 @@ export interface PortalSendInput {
  * invoice linked to the job (core.ts createPortalInvoice holds who may send and from which job).
  */
 export async function sendPortalInvoice(db: Db, ops: InvoiceBlobOps, input: PortalSendInput, by: Contractor, today: Ymd): Promise<{ id: string }> {
-  // Who may send, from which job, before any blob is read: a link session signs in first (M16).
-  const refusal = await sendRefusal(db, input.taskId, by);
-  if (refusal) throw new FieldError({ invoice: refusal });
+  // Who may send, from which jobs, before any blob is read: a crew link signs in first (M16, E5).
+  for (const refusal of [await stagingRefusal(db, input.stagedOn, by), ...(await Promise.all(sendTaskIds(input.taskIds).map((t) => sendRefusal(db, t, by))))]) {
+    if (refusal) throw new FieldError({ invoice: refusal });
+  }
   // One blob listed twice is one file.
   const uploads = [...new Map(input.files.map((f) => [f.pathname, f])).values()];
   if (uploads.length === 0) throw new FieldError({ files: FILE_NEEDED });
   // A Send tapped again after the first one committed (its answer lost on a weak connection) gets the invoice it
   // made, so the sent screen shows, rather than a refusal that leads to sending the bill twice.
-  const sent = await sentBefore(db, input.taskId, by, uploads);
+  const sent = await sentBefore(db, by, uploads);
   if (sent) return { id: sent };
-  const folder = invoiceSendParent(input.taskId, by.contactId);
+  const folder = invoiceSendParent(input.stagedOn ?? NO_JOB_FOLDER, by.contactId);
   const metas: InvoiceFileMeta[] = [];
   for (const f of uploads) metas.push(await checkUploadedBlob(db, ops, "portal-invoice-upload", folder, f));
-  return createPortalInvoice(db, { taskId: input.taskId, invoiceNumber: input.invoiceNumber, totalCents: input.totalCents, files: metas }, by, today);
+  return createPortalInvoice(
+    db,
+    { stagedOn: input.stagedOn, taskIds: input.taskIds, invoiceNumber: input.invoiceNumber, totalCents: input.totalCents, files: metas },
+    by,
+    today,
+  );
 }
 
-/** The portal invoice from this contractor on this job that already holds exactly these uploads, if one does. */
-async function sentBefore(db: Db, taskId: string, by: Contractor, uploads: readonly UploadedBlob[]): Promise<string | null> {
+/** The portal invoice from this contractor that already holds exactly these uploads, if one does. */
+async function sentBefore(db: Db, by: Contractor, uploads: readonly UploadedBlob[]): Promise<string | null> {
   const rows = await db.invoiceFile.findMany({ where: { pathname: { in: uploads.map((f) => f.pathname) } }, select: { invoiceId: true } });
   const ids = new Set(rows.map((r) => r.invoiceId));
   if (rows.length !== uploads.length || ids.size !== 1) return null;
   const [id] = ids;
   const inv = await db.invoice.findFirst({
-    where: { id, source: "PORTAL", createdByContactId: by.contactId, tasks: { some: { taskId } } },
+    where: { id, source: "PORTAL", createdByContactId: by.contactId },
     select: { id: true, _count: { select: { files: true } } },
   });
   return inv && inv._count.files === uploads.length ? inv.id : null;

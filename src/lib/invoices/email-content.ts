@@ -73,6 +73,34 @@ export function reviewEmail(input: { recipientName: string | null; lines: readon
 }
 
 // ---------------------------------------------------------------------------
+// The contractor's Invoice received (docs/specs/contractor-invoices/easier-sending.md, E3; drawing 22 B)
+// ---------------------------------------------------------------------------
+
+/** "Upper unit punch list", "Gutters and Porch rail", "Gutters and 2 more jobs", or null for no job. */
+export function jobsWords(titles: readonly string[]): string | null {
+  const t = titles.map((x) => x.replace(/\s+/g, " ").trim()).filter(Boolean);
+  if (t.length === 0) return null;
+  if (t.length === 1) return t[0];
+  if (t.length === 2) return `${t[0]} and ${t[1]}`;
+  return `${t[0]} and ${t.length - 1} more jobs`;
+}
+
+/** The short email that says a contractor's invoice arrived: what they sent, and that Paid comes next. */
+export function receivedEmail(input: { contactName: string | null; invoiceNumber: string | null; jobTitles: readonly string[]; appUrl: string }): ReviewEmail {
+  const name = firstName(input.contactName);
+  const number = cleanInvoiceNumber(input.invoiceNumber);
+  const jobs = jobsWords(input.jobTitles);
+  const invoice = number ? `invoice #${number}` : "invoice";
+  return {
+    subject: jobs ? `Invoice received: ${jobs}` : "Invoice received",
+    line: `${name ? `Thanks, ${name}. ` : ""}We got your ${invoice}${jobs ? ` for ${jobs}` : ""}.`,
+    items: ["We'll email you when it's paid."],
+    buttonLabel: "Your invoices",
+    buttonUrl: `${input.appUrl.replace(/\/+$/, "")}/p/invoices`,
+  };
+}
+
+// ---------------------------------------------------------------------------
 // The contractor's Paid email (M15)
 // ---------------------------------------------------------------------------
 

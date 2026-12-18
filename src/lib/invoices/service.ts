@@ -11,6 +11,7 @@ import { getEnv } from "@/lib/env";
 import { logError } from "@/lib/log";
 import * as core from "./core";
 import * as files from "./files";
+import * as ready from "./ready";
 
 /**
  * Contractor invoices (docs/contractor-invoices-plan.md): the app's one way
@@ -31,6 +32,8 @@ function revalidateInvoices(invoiceId?: string): void {
   revalidatePath("/");
   revalidatePath("/p/invoices");
   revalidatePath("/p/jobs/[id]", "page");
+  // My jobs' "ready to invoice" row counts what a send or No invoice changes.
+  revalidatePath("/p");
 }
 
 export type {
@@ -223,6 +226,25 @@ export async function useAsInvoice(attachmentId: string, by: core.Staff): Promis
 }
 
 /** Why a contractor can't send an invoice from this job, or null (the portal-invoice-upload token route asks). */
-export async function sendRefusal(taskId: string, by: Pick<core.Contractor, "contactId" | "onlyTaskId">): Promise<string | null> {
+export async function sendRefusal(taskId: string, by: Pick<core.Contractor, "contactId" | "onlyTaskId" | "ownLink">): Promise<string | null> {
   return core.sendRefusal(prisma, taskId, by);
+}
+
+/** Why the folder a Send invoice sheet stages into won't take files: its job's rule, or the no-job one (null). */
+export async function stagingRefusal(stagedOn: string | null, by: Pick<core.Contractor, "contactId" | "onlyTaskId" | "ownLink">): Promise<string | null> {
+  return core.stagingRefusal(prisma, stagedOn, by);
+}
+
+/** No invoice for this job (easier-sending.md): it leaves their Ready to invoice. */
+export async function markNoInvoice(taskId: string, by: core.Contractor): Promise<void> {
+  await ready.markNoInvoice(prisma, taskId, by);
+  revalidatePath("/p/invoices");
+  revalidatePath("/p");
+}
+
+/** Undo on No invoice's toast. */
+export async function undoNoInvoice(taskId: string, by: core.Contractor): Promise<void> {
+  await ready.undoNoInvoice(prisma, taskId, by);
+  revalidatePath("/p/invoices");
+  revalidatePath("/p");
 }

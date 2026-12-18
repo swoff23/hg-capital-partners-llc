@@ -168,9 +168,33 @@ async function postReply(input: {
   const clientId = `email-${emailId}`.slice(0, 64);
   const where = jobWhere(task.property?.address ?? null, task.unitLabel);
 
-  // Resend retried a webhook this already posted.
+  // An In review job's reply that holds a bill also lands in Invoices to review, filed against this job only
+  // (easier-sending.md, E3 and small calls 4 and 5). Once per email (inbox.ts stores the email first), so a retry runs
+  // it again safely: a rule's refusal ends it, and anything else fails the webhook so Resend delivers it again.
+  const fileBill = async () => {
+    const bill = p.kind === "contractor" ? invoiceAttachments(input.attachments) : [];
+    if (p.kind !== "contractor" || !replyMakesInvoice(task.status, bill, written)) return;
+    try {
+      await fileReplyInvoice(input.config, {
+        email: input.email,
+        localPart: replyToken(recipientsOf(input.email)) ? "r" : "jobs",
+        taskId,
+        files: bill,
+        by: { kind: "contractor", contactId: p.contactId, label: p.label },
+        tellStaff: true,
+      });
+    } catch (err) {
+      logError("email:reply-invoice", err, { taskId });
+      if (!(err instanceof FieldError)) throw err;
+    }
+  };
+
+  // Resend retried a webhook this already posted: the bill may still need filing.
   const posted = await prisma.taskEvent.findFirst({ where: { taskId, kind: "COMMENT", data: { path: ["clientId"], equals: clientId } }, select: { id: true } });
-  if (posted) return { outcome: "ignored", reason: "already posted" };
+  if (posted) {
+    await fileBill();
+    return { outcome: "ignored", reason: "already posted" };
+  }
 
   // As many as one post from the job page takes (MAX_FILES_PER_POST); the rest are left out, as a portal post refuses them.
   const files = input.allowed.slice(0, MAX_FILES_PER_POST);
@@ -220,6 +244,8 @@ async function postReply(input: {
     if (again.route !== "forward") throw err;
     return forwardReply({ emailId, config: input.config, route: again, task, words, written, subject: input.email.subject, allowed: input.allowed, tooBig, email: input.email, attachments: input.attachments });
   }
+  // The post above stands whatever happens to the bill.
+  await fileBill();
   if (!postedNow) return { outcome: "ignored", reason: "already posted" };
 
   // Rule 4: one short email back about the files that didn't come through, to their own login only: the note carries
@@ -351,7 +377,7 @@ async function forwardReply(input: {
   const bill = task && route.why === "closed" ? invoiceAttachments(input.attachments) : [];
   let invoiced = false;
   let invoiceFailed: unknown = null;
-  if (task && route.why === "closed" && replyMakesInvoice(task.status, bill)) {
+  if (task && route.why === "closed" && replyMakesInvoice(task.status, bill, input.written)) {
     try {
       await fileReplyInvoice(config, {
         email: input.email,

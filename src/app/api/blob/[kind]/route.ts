@@ -9,7 +9,7 @@ import { UPLOAD_KIND_ACCESS, UPLOAD_KIND_ALLOWED, type UploadKind as UploadKindK
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { logError } from "@/lib/log";
-import { sendRefusal } from "@/lib/invoices/core";
+import { NO_JOB_FOLDER, stagingRefusal } from "@/lib/invoices/core";
 import { getPortalPrincipal } from "@/lib/portal/session";
 import { resolveResidentLink } from "@/lib/residents/links";
 import { endedMessage } from "@/lib/residents/steps";
@@ -69,7 +69,7 @@ import { contractorUploadRefusal } from "@/lib/tasks/service";
  * Mark done may still start, or resume, after the job moved to Review.
  */
 
-type Uploader = { kind: "staff"; userId: string } | { kind: "contractor"; contactId: string; onlyTaskId: string | null } | { kind: "resident" };
+type Uploader = { kind: "staff"; userId: string } | { kind: "contractor"; contactId: string; onlyTaskId: string | null; ownLink: boolean } | { kind: "resident" };
 
 interface Limits {
   maximumSizeInBytes: number;
@@ -208,14 +208,15 @@ const KINDS: Record<string, UploadKind> = {
   "portal-invoice-upload": {
     principal: "contractor",
     idKey: "taskId",
-    // Send invoice (4.1): from a full sign-in, on a job with live access, once it's In review or Done. The files wait
-    // in invoice-sends/<taskId>/<contactId>/ until the send records them on the new invoice (invoices/files.ts). The
-    // folder is the signed-in contractor's own, so no one else on the job can stage into it or claim from it.
+    // Send invoice (4.1): from a full sign-in or the contractor's own job email link, on a job with live access, once
+    // it's In review or Done. The files wait in invoice-sends/<taskId>/<contactId>/ until the send records them on the
+    // new invoice (invoices/files.ts). The folder is the contractor's own, so no one else on the job can stage into it
+    // or claim from it. "none" is the no-job folder (Invoice not for a job? Send one), for a full sign-in only.
     authorize: async (taskId, pathname, payload, who) => {
       if (who.kind !== "contractor") throw new UploadRefusal("Not found");
       const limits = invoiceUploadLimits("portal-invoice-upload", invoiceSendParent(taskId, who.contactId), pathname, payload.fileKind);
       if (typeof limits === "string") throw new UploadRefusal(limits);
-      const refusal = await sendRefusal(prisma, taskId, who);
+      const refusal = await stagingRefusal(prisma, taskId === NO_JOB_FOLDER ? null : taskId, who);
       if (refusal) throw new UploadRefusal(refusal, true);
       return limits;
     },
@@ -262,7 +263,7 @@ async function currentUploader(kind: Uploader["kind"]): Promise<Uploader | null>
     return user ? { kind: "staff", userId: user.id } : null;
   }
   const portal = await getPortalPrincipal();
-  return portal ? { kind: "contractor", contactId: portal.contactId, onlyTaskId: portal.onlyTaskId } : null;
+  return portal ? { kind: "contractor", contactId: portal.contactId, onlyTaskId: portal.onlyTaskId, ownLink: portal.ownLink } : null;
 }
 
 export async function POST(request: Request, ctx: RouteContext<"/api/blob/[kind]">): Promise<NextResponse> {

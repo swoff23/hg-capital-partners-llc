@@ -26,7 +26,6 @@ import { pickContainer, useCoarsePointer } from "@/components/use-coarse-pointer
 import { useLeaveWarning } from "@/components/use-leave-warning";
 import { callAction, type ActionResult } from "@/lib/action-result";
 import { personalDraftKey } from "@/lib/composer-draft";
-import type { Ymd } from "@/lib/dates";
 import { JOB_CLOSED } from "@/lib/attachments/access";
 import { taskFileUrl } from "@/lib/attachments/media";
 import {
@@ -56,7 +55,8 @@ import {
 import { recordedUploadsOf, type RecordedUpload } from "@/lib/portal/recorded-uploads";
 import { cn } from "@/lib/utils";
 import { markJobDoneAction, postJobUpdateAction, startJobAction } from "../actions";
-import { SendInvoice } from "./send-invoice";
+import { InvoiceSheet, SignInToSend, openedJob, type SenderProps } from "./send-invoice";
+import { useNoInvoice } from "../../../_components/no-invoice";
 import { postJobBatchAction } from "../upload-actions";
 import { useScheduleOpen } from "./schedule-open";
 import { useSharedLink } from "../../../_components/shared-link";
@@ -182,11 +182,12 @@ export function JobActions({
    */
   scheduleFirst?: boolean;
   /**
-   * What the Send invoice sheet needs, for a job in Review that its contractor may invoice: Send invoice takes the
-   * place of the disabled "Waiting for review" button (docs/contractor-invoices-plan.md, 4.1; drawing 09, B1). Null
-   * for someone the job was shared with, who keeps the waiting button.
+   * What the Send invoice sheet needs, for the contractor's own session: once the job is in Review, Send invoice takes
+   * the place of the disabled "Waiting for review" button (docs/contractor-invoices-plan.md, 4.1; drawing 09, B1), and
+   * the Send for review thank-you asks for the invoice (easier-sending.md, E1). Null for someone the job was shared
+   * with, who keeps the waiting button and gets no ask.
    */
-  sendInvoice?: { signedIn: boolean; openOnLoad: boolean; today: Ymd; getsEmail: boolean } | null;
+  sendInvoice?: (SenderProps & { openOnLoad: boolean; title: string }) | null;
 }) {
   const { toast } = useToast();
   const owner = useUploadScope();
@@ -226,8 +227,12 @@ export function JobActions({
   // Open from the start when an email's Mark done opened the page and Mark done is the job's next step.
   // Only while the address still asks, read from the router (current during a client-side move, unlike
   // window.location): Back to a page whose ?do= was taken off doesn't reopen it.
-  const asked = useSearchParams().get("do") === "done";
+  const ask = useSearchParams().get("do");
+  const asked = ask === "done";
   const [sheetOpen, setSheetOpen] = useState(() => openMarkDoneOnLoad && step === "done" && asked);
+  // One Send invoice sheet for this job, opened from the bar or from the thank-you's ask (E1).
+  const [invoiceOpen, setInvoiceOpen] = useState(() => !!sendInvoice?.openOnLoad && step === "review" && ask === "invoice");
+  const mayInvoice = !!sendInvoice && sendInvoice.mode !== "signin";
   const [sheetState, setSheetState] = useState<"ask" | "sent">("ask");
   const [note, setNote] = useState("");
   // What HG received, for the payoff's strip.
@@ -665,17 +670,13 @@ export function JobActions({
           primary={
             step === "review" ? (
               sendInvoice ? (
-                <SendInvoice
-                  taskId={taskId}
-                  contactId={contactId}
-                  firstName={firstName}
-                  staffNames={staffNames}
-                  getsEmail={sendInvoice.getsEmail}
-                  property={property ?? null}
-                  signedIn={sendInvoice.signedIn}
-                  openOnLoad={sendInvoice.openOnLoad}
-                  today={sendInvoice.today}
-                />
+                mayInvoice ? (
+                  <Button className={barButton} onClick={() => setInvoiceOpen(true)}>
+                    Send invoice
+                  </Button>
+                ) : (
+                  <SignInToSend taskId={taskId} />
+                )
               ) : (
                 <Button variant="secondary" disabled className={cn(barButton, "text-muted-foreground disabled:opacity-100 max-[360px]:px-2")}>
                   {/* Beside the square camera on a phone, so "Waiting for review" (166px) fits from 320 (240px left);
@@ -791,9 +792,30 @@ export function JobActions({
             received={received}
             property={property ?? null}
             onClose={() => setSheetOpen(false)}
+            invoiceAsk={
+              mayInvoice && sendInvoice
+                ? {
+                    job: { taskId, title: sendInvoice.title },
+                    // Esc closes one layer: the thank-you goes as the invoice sheet comes up.
+                    onSend: () => {
+                      setSheetOpen(false);
+                      setInvoiceOpen(true);
+                    },
+                  }
+                : null
+            }
           />
         )}
       </Sheet>
+      {mayInvoice && sendInvoice && (
+        <InvoiceSheet
+          {...sendInvoice}
+          isOpen={invoiceOpen}
+          onOpenChange={setInvoiceOpen}
+          opened={openedJob(taskId, sendInvoice.title, property ?? null, sendInvoice.jobs)}
+          clearAsk={sendInvoice.openOnLoad}
+        />
+      )}
     </>
   );
 }
@@ -826,13 +848,20 @@ function Payoff({
   received,
   property,
   onClose,
+  invoiceAsk = null,
 }: {
   firstName: string;
   staffNames: string[];
   received: Recorded[];
   property: { label: string; photoUrl: string | null } | null;
   onClose: () => void;
+  /** The contractor's own session: ask for the invoice now (easier-sending.md, E1, drawing 20 B). */
+  invoiceAsk?: { job: { taskId: string; title: string }; onSend: () => void } | null;
 }) {
+  // Later, or No invoice, puts the ask away for this thank-you.
+  const [asking, setAsking] = useState(true);
+  const [skipping, setSkipping] = useState(false);
+  const noInvoice = useNoInvoice(() => setAsking(true));
   const shared = useSharedLink();
   // Two names at most ("Connor and Pieter"); more, or none, is HG Capital (as the old audience line, activity 2.7).
   const to = staffNames.length > 0 && staffNames.length <= 2 ? joinNames(staffNames) : "HG Capital";
@@ -865,6 +894,34 @@ function Payoff({
         </ul>
       )}
       <p className="mt-2 max-w-xs text-pretty text-body text-fg-2">{payoffLine(to)}</p>
+      {invoiceAsk && asking && !shared && (
+        <div className="mt-6 w-full">
+          <div className="rounded-lg border border-border p-4 text-left">
+            <p className="text-body font-medium text-foreground">Send your invoice now?</p>
+            <p className="mt-0.5 text-meta text-muted-foreground">A photo of it is fine.</p>
+            <div className="mt-4 flex gap-3">
+              <Button variant="secondary" className="h-11 flex-1 pointer-fine:h-9" onClick={() => setAsking(false)}>
+                Later
+              </Button>
+              <Button className="h-11 flex-1 pointer-fine:h-9" onClick={invoiceAsk.onSend}>
+                Send invoice
+              </Button>
+            </div>
+          </div>
+          <Button
+            variant="ghost"
+            className="mt-2 h-11 w-full text-fg-2 pointer-fine:h-9"
+            disabled={skipping}
+            onClick={async () => {
+              setSkipping(true);
+              if (await noInvoice(invoiceAsk.job)) setAsking(false);
+              setSkipping(false);
+            }}
+          >
+            No invoice for this job
+          </Button>
+        </div>
+      )}
       {shared ? (
         <Button className="mt-6 h-12 w-full" onClick={onClose}>
           Back to the job

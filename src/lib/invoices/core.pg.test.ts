@@ -461,11 +461,11 @@ test("Send invoice: signed in, with live access to a job in review or done, and 
   const theirs = await job("Gutter", "REVIEW");
   const notTheirs = await job("Roof", "DONE");
   for (const taskId of [done, working, theirs]) await prisma.taskAccess.create({ data: { taskId, contactId: zackId } });
-  const input = { taskId: done, invoiceNumber: "#88", totalCents: 42000, files: [sendFile(done)] };
+  const input = { stagedOn: done, taskIds: [done], invoiceNumber: "#88", totalCents: 42000, files: [sendFile(done)] };
   assert.deepEqual(await refusal(createPortalInvoice(prisma, input, { ...zack, onlyTaskId: done }, today)), { invoice: SIGN_IN_TO_SEND });
   assert.deepEqual(await refusal(createPortalInvoice(prisma, { ...input, files: [] }, zack, today)), { files: FILE_NEEDED });
-  assert.deepEqual(await refusal(createPortalInvoice(prisma, { ...input, taskId: working }, zack, today)), { invoice: JOB_NOT_FINISHED });
-  assert.deepEqual(await refusal(createPortalInvoice(prisma, { ...input, taskId: notTheirs }, zack, today)), { invoice: NO_JOB_ACCESS });
+  assert.deepEqual(await refusal(createPortalInvoice(prisma, { ...input, stagedOn: working, taskIds: [working] }, zack, today)), { invoice: JOB_NOT_FINISHED });
+  assert.deepEqual(await refusal(createPortalInvoice(prisma, { ...input, stagedOn: notTheirs, taskIds: [notTheirs] }, zack, today)), { invoice: NO_JOB_ACCESS });
   const { id } = await createPortalInvoice(prisma, input, zack, today);
   const inv = await read(id);
   assert.equal(inv.source, "PORTAL");
@@ -477,9 +477,9 @@ test("Send invoice: signed in, with live access to a job in review or done, and 
   assert.deepEqual(inv.tasks.map((t) => t.taskId), [done]);
   assert.equal(inv.files.length, 1);
   assert.deepEqual([inv.events[0].kind, inv.events[0].actorContactId], ["ARRIVED", zackId]);
-  await createPortalInvoice(prisma, { ...input, taskId: theirs, files: [sendFile(theirs)] }, zack, today);
+  await createPortalInvoice(prisma, { ...input, stagedOn: theirs, taskIds: [theirs], files: [sendFile(theirs)] }, zack, today);
   await prisma.taskAccess.update({ where: { taskId_contactId: { taskId: theirs, contactId: zackId } }, data: { revokedAt: new Date() } });
-  assert.deepEqual(await refusal(createPortalInvoice(prisma, { ...input, taskId: theirs, files: [sendFile(theirs)] }, zack, today)), { invoice: NO_JOB_ACCESS });
+  assert.deepEqual(await refusal(createPortalInvoice(prisma, { ...input, stagedOn: theirs, taskIds: [theirs], files: [sendFile(theirs)] }, zack, today)), { invoice: NO_JOB_ACCESS });
 });
 
 test("a contractor sees their own portal invoices at once, the rest once approved, never Not an invoice or anyone else's", { skip }, async () => {
@@ -489,7 +489,7 @@ test("a contractor sees their own portal invoices at once, the rest once approve
   if (!(await prisma.portalAccount.findUnique({ where: { contactId: zackId } }))) {
     await prisma.portalAccount.create({ data: { contactId: zackId, email: `zack-login-${run}@invoices.test`, passwordHash: "x" } });
   }
-  const { id: sent } = await createPortalInvoice(prisma, { taskId: doneJob, files: [sendFile(doneJob)] }, zack, today);
+  const { id: sent } = await createPortalInvoice(prisma, { stagedOn: doneJob, taskIds: [doneJob], files: [sendFile(doneJob)] }, zack, today);
   const emailed = (await createEmailInvoice(prisma, { inboundEmailId: await email(), contactId: zackId, files: [] }, systemActor(`zack-${run}@invoices.test`))).id;
   const entered = await ready();
   const cleared = await ready();

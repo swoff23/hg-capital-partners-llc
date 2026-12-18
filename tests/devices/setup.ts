@@ -450,7 +450,7 @@ async function seedInvoiceFixtures(db: PrismaClient, portalContactId: string): P
   const contractor: invoices.Contractor = { kind: "contractor", contactId: portalContactId, label: PORTAL_FIXTURE.name };
   const sent = await invoices.createPortalInvoice(
     db,
-    { taskId: job.id, invoiceNumber: "PR-7", totalCents: 64_000, files: [fixtureInvoiceFile(`invoice-sends/${job.id}/${portalContactId}/`, "porch-rail-invoice")] },
+    { stagedOn: job.id, taskIds: [job.id], invoiceNumber: "PR-7", totalCents: 64_000, files: [fixtureInvoiceFile(`invoice-sends/${job.id}/${portalContactId}/`, "porch-rail-invoice")] },
     contractor,
     today,
   );

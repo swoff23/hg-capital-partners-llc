@@ -230,6 +230,12 @@ export type InvoiceUploadKind = "invoice-upload" | "portal-invoice-upload";
  * invoice file is private to its contractor). The token route builds it from the signed-in contractor, never from
  * the browser's payload.
  */
+/**
+ * The stand-in job id of the no-job folder, invoice-sends/none/<contactId>/: Your invoices' "Invoice not for a job?
+ * Send one" (docs/specs/contractor-invoices/easier-sending.md). No task id is ever "none".
+ */
+export const NO_JOB_FOLDER = "none";
+
 export function invoiceSendParent(taskId: string, contactId: string): string {
   return `${taskId}:${contactId}`;
 }

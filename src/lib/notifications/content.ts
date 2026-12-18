@@ -1110,11 +1110,19 @@ export interface TaskEmailInput {
   replyByEmail?: boolean;
   /** Partner: the job has an assignee (a new request's Assign, else Open task). */
   assigned?: boolean;
+  /**
+   * Contractor: the job is theirs to invoice and they haven't (invoices/ready.ts), so an approval asks for the invoice
+   * with a Send invoice button (docs/specs/contractor-invoices/easier-sending.md, E3; drawing 22 B).
+   */
+  askInvoice?: boolean;
   /** Partner, on a resident's request: their words in full and their answers (ResidentRequest). */
   request?: { whatsWrong: string; details: string | null; letUsIn: boolean; pets: boolean | null; petsNote: string | null } | null;
 }
 
 const FROM_HG = "HG Capital";
+
+/** The approved email's ask (easier-sending.md, E3). */
+export const INVOICE_ASK = "Have an invoice for this job? Send it here, or reply with a photo of it.";
 
 export function taskEmail(input: TaskEmailInput): TaskEmail {
   return input.audience === "contractor" ? contractorEmail(input) : partnerEmail(input);
@@ -1354,6 +1362,19 @@ function contractorEmail(input: TaskEmailInput): TaskEmail {
     ...(footnote ? { footnote } : {}),
     threadKey: threadKey(input.taskId),
   };
+  // The approval asks for the invoice (E3): the job's line moves up under the headline, the ask, then Send invoice,
+  // which opens the job with the sheet up. "Have an invoice", so a job with none isn't made to feel late.
+  const approved = status === "DONE" && items.some((i) => i.kind === "STATUS" && statusTo(i) === "DONE");
+  if (shortForm && approved && input.askInvoice && !sentBack) {
+    return {
+      ...base,
+      lines: [short, ...lines],
+      note: INVOICE_ASK,
+      primary: { label: "Send invoice", url: contractorLink(input, "invoice") },
+      job: null,
+      short: null,
+    };
+  }
   if (shortForm) return { ...base, primary: null, job: null, short };
 
   // The one button (Q3): the reader's next step, the one the job page's bar shows.

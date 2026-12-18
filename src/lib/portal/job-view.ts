@@ -620,6 +620,25 @@ export function payoffLine(to: string, invoice?: { getsEmail: boolean }): string
 }
 
 /**
+ * The Send invoice sheet's primary (drawing 30): it counts the jobs once there's more than one. `short` is the phone's,
+ * where the pair splits the sheet's width.
+ */
+export function invoiceSendLabel(jobs: number, short = false): string {
+  if (jobs < 2) return "Send invoice";
+  return short ? `Send for ${jobs} jobs` : `Send invoice for ${jobs} jobs`;
+}
+
+/** The sent screen's line for an invoice that covers several jobs, or null for one or none. */
+export function coversLine(jobs: number): string | null {
+  return jobs > 1 ? `Your invoice covers ${jobs} jobs.` : null;
+}
+
+/** My jobs' row (E4): "3 finished jobs ready to invoice". */
+export function readyRowLabel(n: number): string {
+  return `${n} finished ${n === 1 ? "job" : "jobs"} ready to invoice`;
+}
+
+/**
  * Whether the job page's bar offers Send invoice (docs/contractor-invoices-plan.md, 4.1; drawing 09, B1): once the
  * work is finished, In review or Done. To do, Scheduled, Waiting and In progress jobs never do, and a canceled one
  * has no bar.

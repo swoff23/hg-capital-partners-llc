@@ -5,7 +5,7 @@ import { fromAddress, singleAddress } from "@/lib/email/inbound";
 import { renderPlainEmail } from "@/lib/email/render";
 import { JOB_EMAIL_SELECT, jobEmailState, type JobEmailState } from "@/lib/portal/job-emails";
 import { escapeLike } from "@/lib/search";
-import { paidEmail, reviewEmail, type ReviewLine } from "./email-content";
+import { paidEmail, receivedEmail, reviewEmail, type ReviewLine } from "./email-content";
 import { PAID_SETTLE_MS, decimalToCents } from "./fields";
 
 /**
@@ -17,6 +17,10 @@ import { PAID_SETTLE_MS, decimalToCents } from "./fields";
  *   The partners' bundle (M12)   one row per partner, openKey "u:<userId>:invoices", no task and no invoice; each
  *                                item names its invoice. Sent 10 minutes after its first line, and only for the
  *                                invoices still in To review then.
+ *   Invoice received (E3)        one row per invoice a contractor sent, openKey "c:<contactId>:received:<invoiceId>",
+ *                                carrying the invoiceId (docs/specs/contractor-invoices/easier-sending.md). Sent on
+ *                                the next run, while the invoice is still theirs and not Not an invoice, and only
+ *                                while jobEmailState is "on".
  *   The contractor's Paid (M15)  one row per payment, openKey "c:<contactId>:invoice:<invoiceId>", carrying the
  *                                invoiceId; its one item holds the payment's paidAt. Sent once the Undo window
  *                                (fields.ts PAID_SETTLE_MS) has passed, only while that same payment stands and the
@@ -30,6 +34,7 @@ type Db = PrismaClient | Prisma.TransactionClient;
 /** The items' kinds, which tell the drain an invoice row from a task one. */
 export const INVOICE_REVIEW_KIND = "INVOICE_REVIEW";
 export const INVOICE_PAID_KIND = "INVOICE_PAID";
+export const INVOICE_RECEIVED_KIND = "INVOICE_RECEIVED";
 
 /** How long the partners' bundle gathers new invoices from its first one (M12). */
 export const REVIEW_BUNDLE_MS = 10 * 60_000;
@@ -40,6 +45,10 @@ export function reviewBundleKey(userId: string): string {
 
 export function paidKey(contactId: string, invoiceId: string): string {
   return `c:${contactId}:invoice:${invoiceId}`;
+}
+
+export function receivedKey(contactId: string, invoiceId: string): string {
+  return `c:${contactId}:received:${invoiceId}`;
 }
 
 /** A UTC instant as the outbox's timestamp-without-zone columns hold it (outbox.ts claim explains why). */
@@ -119,6 +128,21 @@ export async function queuePaidEmail(
 }
 
 /**
+ * Invoice received (E3), queued in the write that makes a contractor's invoice (the app, a job link, a reply, or
+ * invoices@ once the sender is matched), while their emails are on (the drain checks again). Never for a partner's
+ * own entry or forward. Once per invoice.
+ */
+export async function queueReceivedEmail(tx: Db, input: { invoiceId: string; contactId: string; now: Date }): Promise<void> {
+  if ((await contractorEmailState(tx, input.contactId)) !== "on") return;
+  const item = JSON.stringify({ kind: INVOICE_RECEIVED_KIND, actorLabel: "", summary: "", at: input.now.toISOString(), invoiceId: input.invoiceId });
+  await tx.$executeRaw`
+    INSERT INTO "NotificationOutbox"
+      ("id", "openKey", "recipientContactId", "invoiceId", "items", "firstAt", "sendAfter", "createdAt")
+    VALUES (${randomUUID()}, ${receivedKey(input.contactId, input.invoiceId)}, ${input.contactId}, ${input.invoiceId}, jsonb_build_array(${item}::jsonb), ${utc(input.now)}, ${utc(input.now)}, ${utc(input.now)})
+    ON CONFLICT ("openKey") DO NOTHING`;
+}
+
+/**
  * Takes every unsent email line about these invoices back off the outbox, for fixtures and tests that make invoices
  * and must send nothing: the partners' bundle lines about them (a row left empty is deleted) and the contractors'
  * unsent Paid rows.
@@ -166,7 +190,7 @@ export function isInvoiceRow(row: Pick<InvoiceOutboxRow, "taskId" | "invoiceId" 
   if (row.taskId) return false;
   if (row.invoiceId) return true;
   const items = rowItems(row.items);
-  return items.length > 0 && items.every((i) => i.kind === INVOICE_REVIEW_KIND || i.kind === INVOICE_PAID_KIND);
+  return items.length > 0 && items.every((i) => i.kind === INVOICE_REVIEW_KIND || i.kind === INVOICE_PAID_KIND || i.kind === INVOICE_RECEIVED_KIND);
 }
 
 /**
@@ -199,6 +223,7 @@ const STATE_REASON: Record<Exclude<JobEmailState, "on">, string> = { "no-login":
  */
 export async function invoiceEmailFor(db: Db, row: InvoiceOutboxRow, ctx: { now: Date; appUrl: string }): Promise<InvoiceEmailPlan> {
   const items = rowItems(row.items);
+  if (row.invoiceId && items.some((i) => i.kind === INVOICE_RECEIVED_KIND)) return receivedPlan(db, row, ctx);
   if (row.invoiceId) return paidPlan(db, row, items, ctx);
   if (row.recipientUserId) return reviewPlan(db, row.recipientUserId, items, ctx);
   return { kind: "skip", reason: "no recipient" };
@@ -233,6 +258,26 @@ async function paidPlan(db: Db, row: InvoiceOutboxRow, items: RowItem[], ctx: { 
     today: todayYmdEastern(ctx.now),
     appUrl: ctx.appUrl,
   });
+  const rendered = renderPlainEmail({ line: email.line, items: email.items, buttonLabel: email.buttonLabel, buttonUrl: email.buttonUrl });
+  return { kind: "send", to: c.portalAccount.email, subject: email.subject, ...rendered };
+}
+
+async function receivedPlan(db: Db, row: InvoiceOutboxRow, ctx: { appUrl: string }): Promise<InvoiceEmailPlan> {
+  if (!row.recipientContactId) return { kind: "skip", reason: "no recipient" };
+  const inv = await db.invoice.findUnique({
+    where: { id: row.invoiceId! },
+    select: { stage: true, contactId: true, invoiceNumber: true, tasks: { select: { title: true }, orderBy: { createdAt: "asc" } } },
+  });
+  if (!inv) return { kind: "skip", reason: "no invoice" };
+  if (inv.stage === "NOT_INVOICE") return { kind: "skip", reason: "not an invoice" };
+  if (inv.contactId !== row.recipientContactId) return { kind: "skip", reason: "not theirs" };
+  const c = await db.contact.findUnique({
+    where: { id: row.recipientContactId },
+    select: { fullName: true, active: true, portalAccount: { select: { ...JOB_EMAIL_SELECT, email: true } } },
+  });
+  const state = jobEmailState(c?.portalAccount, c?.active ?? false);
+  if (!c?.portalAccount || state !== "on") return { kind: "skip", reason: state === "on" ? "no login" : STATE_REASON[state] };
+  const email = receivedEmail({ contactName: c.fullName, invoiceNumber: inv.invoiceNumber, jobTitles: inv.tasks.map((t) => t.title), appUrl: ctx.appUrl });
   const rendered = renderPlainEmail({ line: email.line, items: email.items, buttonLabel: email.buttonLabel, buttonUrl: email.buttonUrl });
   return { kind: "send", to: c.portalAccount.email, subject: email.subject, ...rendered };
 }

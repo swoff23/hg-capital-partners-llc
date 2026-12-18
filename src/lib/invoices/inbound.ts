@@ -131,12 +131,19 @@ export function invoiceAttachments(list: readonly ReceivedAttachment[]): Invoice
 }
 
 /**
- * Whether a reply on a closed job also makes an invoice (4.2): only on a Done job, and only with a PDF or a photo. A
- * Canceled job takes no invoice (M7), and a reply on an active job stays a comment (staff use Use as invoice).
+ * Whether a reply also makes an invoice (4.2; docs/specs/contractor-invoices/easier-sending.md, E3): on a Done job,
+ * any PDF or photo. On an In review job it posts to the job as today and also files an invoice when it plainly holds a
+ * bill, a PDF or words that say so ("invoice", "bill", "receipt"), so finish photos sent by reply don't each become an
+ * invoice. A Canceled job takes no invoice (M7), and a reply on a job still in the works stays a comment.
  */
-export function replyMakesInvoice(status: TaskStatus, files: readonly InvoiceAttachment[]): boolean {
-  return status === "DONE" && files.length > 0;
+export function replyMakesInvoice(status: TaskStatus, files: readonly InvoiceAttachment[], words = ""): boolean {
+  if (files.length === 0) return false;
+  if (status === "DONE") return true;
+  if (status !== "REVIEW") return false;
+  return files.some((f) => f.type === "application/pdf") || BILL_WORDS.test(words);
 }
+
+const BILL_WORDS = /\b(invoices?|bills?|receipts?)\b/i;
 
 /** Whether an email's From is a partner's own DMARC-verified address, by notify.ts isPartnerForward's rule. */
 export function isPartnerLine(fromLine: string | null | undefined, dmarc: string | null | undefined, partners: ReadonlySet<string>): boolean {
@@ -340,7 +347,7 @@ export async function receiveInvoiceEmail(deps: InboundDeps, email: ReceivedEmai
  */
 export async function fileReplyInvoice(
   deps: InboundDeps,
-  input: { email: ReceivedEmail; localPart: string; taskId: string; files: readonly InvoiceAttachment[]; by: core.Contractor },
+  input: { email: ReceivedEmail; localPart: string; taskId: string; files: readonly InvoiceAttachment[]; by: core.Contractor; tellStaff?: boolean },
 ): Promise<{ id: string; created: boolean }> {
   const now = deps.now ?? new Date();
   const stored = await storeInboundEmail(deps.db, { email: input.email, localPart: input.localPart, capped: false }, now);
@@ -348,5 +355,5 @@ export async function fileReplyInvoice(
   const id = randomUUID();
   const metas = await putFiles(deps, id, input.files);
   const write = deps.createReplyInvoice ?? ((x, by) => core.createReplyInvoice(deps.db, x, by));
-  return creating(deps, metas, () => write({ id, inboundEmailId: stored.id, taskId: input.taskId, files: metas }, input.by));
+  return creating(deps, metas, () => write({ id, inboundEmailId: stored.id, taskId: input.taskId, files: metas, tellStaff: input.tellStaff }, input.by));
 }
